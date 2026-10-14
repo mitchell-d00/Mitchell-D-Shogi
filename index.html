@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mitchell D Shogi</title>
+<meta name="description" content="Free shogi (Japanese chess) in your browser: pieces in kanji with English names, 35 computer levels, byoyomi clocks, official rules mode, a 38-lesson tutorial and custom colours. Works offline.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral+SC:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&display=swap&text=%E7%8E%89%E7%8E%8B%E5%B0%86%E9%A3%9B%E8%BB%8A%E8%A7%92%E8%A1%8C%E9%87%91%E9%8A%80%E6%A1%82%E9%A6%AC%E9%A6%99%E6%AD%A9%E5%85%B5%E9%BE%8D%E3%81%A8%E6%88%90%E5%85%A8%E5%9C%AD%E6%9D%8F%E4%B8%80%E4%BA%8C%E4%B8%89%E5%9B%9B%E4%BA%94%E5%85%AD%E4%B8%83%E5%85%AB%E4%B9%9D%E5%90%8C%E6%89%93%E4%B8%8D%E5%85%88%E6%89%8B%E5%BE%8C%E5%8F%B3%E5%B7%A6%E4%B8%8A%E5%BC%95%E5%AF%84%E7%9B%B4%E9%96%93%E4%BA%BA%EF%BC%91%EF%BC%92%EF%BC%93%EF%BC%94%EF%BC%95%EF%BC%96%EF%BC%97%EF%BC%98%EF%BC%99%E2%96%B2%E2%96%B3%E3%80%80%E9%A7%92%E7%9B%A4%E5%B1%85%E6%8C%AF%E7%9F%A2%E5%80%89%E5%9B%B2%E7%BE%8E%E6%BF%83%E7%A9%B4%E7%86%8A%E6%8F%9B%E3%82%8F%E3%82%8A%E4%B8%A1%E5%8F%96%E5%88%BA%E6%A5%BD%E8%A9%B0%E5%8D%83%E6%97%A5%E5%85%A5%E5%8D%92%E6%A5%AD%E8%A9%A6%E9%A8%93%E5%BF%85%E8%87%B3%E9%80%9F%E5%BA%A6%E8%A8%88%E7%AE%97%E6%8C%81%E4%BE%A1%E5%80%A4%E5%B4%A9%E6%94%AF%E7%AA%81%E6%AE%B5%E7%9B%AE%E5%88%9D%E8%B2%A0%E3%81%91%E3%81%BE%E3%81%97%E3%81%9F%E6%A3%8B" rel="stylesheet">
+<style>
+/* Layout: the board is the page, held between the two piece stands. A side rail holds the match card, status, kifu and controls; Learn swaps the rail for a lesson card. Palette: tatami stone, kaya wood and indigo (ai) ink. */
+:root{
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+  --bg:#e8e6e0; --panel:#f7f6f2; --ink:#1d1c1a; --muted:#5f5b55; --line:#d2cec5; --well:#dedad1;
+  --accent:#2e4c78; --accent-ink:#ffffff; --good:#2d7a4f; --bad:#b4432c; --warn:#a86a12;
+  --shadow:0 1px 0 rgba(29,28,26,.05),0 14px 34px -18px rgba(29,28,26,.45);
+  --display:"Spectral SC",Georgia,"Times New Roman",serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --kanji:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","MS Mincho",serif;
+  /* board + pieces (overwritten from settings) */
+  --board:#e6c07c; --grid:#2c1e0f; --stand:color-mix(in srgb,var(--board) 82%,#5a3a18);
+  --ks:#f4dba3; --kg:#f4dba3; --ks-ink:#1a140e; --kg-ink:#1a140e; --ks-red:#b3241b; --kg-red:#b3241b; --koma-edge:rgba(60,38,14,.55);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111317; --panel:#191c21; --ink:#e6e5e1; --muted:#9a9ea6; --line:#2c3038; --well:#0c0e11;
+    --accent:#8fb2e3; --accent-ink:#0c1422; --good:#6cc08e; --bad:#e27a62; --warn:#e0a84a;
+    --shadow:0 1px 0 rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111317; --panel:#191c21; --ink:#e6e5e1; --muted:#9a9ea6; --line:#2c3038; --well:#0c0e11;
+  --accent:#8fb2e3; --accent-ink:#0c1422; --good:#6cc08e; --bad:#e27a62; --warn:#e0a84a;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 16px 36px -18px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:15.5px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.45}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance;font-weight:700}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.jp{font-family:var(--kanji);font-weight:800;letter-spacing:0;text-transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.5rem .8rem;font-weight:700;line-height:1.15}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.small{padding:.32rem .6rem;font-size:.86rem}
+.btn.icon{padding:.42rem .55rem;min-width:2.4rem}
+select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.45rem .6rem;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:0 36px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand h1{font-size:1.45rem;letter-spacing:.02em}
+.brand h1 .jp{font-size:.8em;color:var(--muted);margin-left:.35em}
+.tabs{display:inline-flex;background:var(--well);border-radius:11px;padding:3px;gap:2px}
+.tabs button{border:0;background:transparent;border-radius:9px;padding:.42rem .95rem;font-weight:700;color:var(--muted)}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.top .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+
+.game{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.boardcol{display:grid;gap:6px;justify-items:center;min-width:0}
+.playerbar{width:100%;max-width:calc(var(--bsize) + 30px);display:flex;align-items:center;gap:10px;min-height:32px;font-size:.92rem}
+.playerbar .who{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.playerbar .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playerbar .lvl{font-size:.78rem;color:var(--muted);font-weight:400}
+.playerbar .mark{width:18px;height:20px;flex:none}
+.playerbar .grow{flex:1}
+.playerbar.turn .who::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.thinking{font-size:.78rem;color:var(--accent);font-weight:700;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* Board: 9 x 9 with traditional tall squares (11:12), coordinates outside, piece stands above and below */
+:root{--bsize:min(560px,calc(100vw - 62px),calc((100vh - 290px) * .9))}
+@media (max-width:980px){:root{--bsize:min(560px,calc(100vw - 62px))}}
+.boardframe{display:grid;grid-template-columns:var(--bsize) 22px;grid-template-rows:18px auto;column-gap:6px;row-gap:3px;width:calc(var(--bsize) + 28px);max-width:100%}
+.files{display:grid;grid-template-columns:repeat(9,1fr);font-family:var(--mono);font-size:.74rem;color:var(--muted);text-align:center;align-items:end;grid-column:1}
+.ranks{display:grid;grid-template-rows:repeat(9,1fr);font-size:.8rem;color:var(--muted);align-items:center;justify-items:center;grid-column:2;grid-row:2;line-height:1}
+.ranks span{display:grid;justify-items:center;gap:1px}
+.ranks small{font-family:var(--mono);font-size:.62rem}
+.coordsoff .files,.coordsoff .ranks{visibility:hidden}
+.boardwrap{position:relative;grid-column:1;grid-row:2;width:var(--bsize);max-width:100%;aspect-ratio:9/9.9;border-radius:4px;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;background:var(--board);
+  background-image:repeating-linear-gradient(91deg,rgba(0,0,0,.035) 0 2px,transparent 2px 9px),repeating-linear-gradient(89deg,rgba(255,255,255,.05) 0 1px,transparent 1px 23px)}
+.board{position:absolute;inset:3.2%;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);border:2px solid var(--grid)}
+.sq{position:relative;border-right:1px solid color-mix(in srgb,var(--grid) 80%,transparent);border-bottom:1px solid color-mix(in srgb,var(--grid) 80%,transparent)}
+.sq:nth-child(9n){border-right:0}
+.sq:nth-child(n+73){border-bottom:0}
+.hoshi{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--grid);z-index:1;pointer-events:none}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(214,120,30,.28)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(46,110,200,.30)}
+.sq.chk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(210,35,25,.85) 0%,rgba(210,35,25,.5) 38%,rgba(210,35,25,0) 72%)}
+.sq.mark{box-shadow:inset 0 0 0 3px rgba(46,110,200,.8)}
+.sq.hov{box-shadow:inset 0 0 0 3px rgba(46,110,200,.75)}
+.sq .dot{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(30,40,60,.32);pointer-events:none;z-index:3}
+.sq .ring{position:absolute;inset:5%;border-radius:12%;border:4px solid rgba(30,40,60,.32);pointer-events:none;z-index:3}
+.pieces{position:absolute;inset:3.2%;pointer-events:none}
+.pc{position:absolute;left:0;top:0;width:11.111%;height:11.111%;will-change:transform;transition:transform var(--anim,160ms) ease}
+.pc svg,.hp svg,.ghost svg{width:100%;height:100%;display:block;overflow:visible}
+.pc svg .body,.hp svg .body,.ghost svg .body{filter:drop-shadow(0 1.5px 1.2px rgba(0,0,0,.3))}
+.pc.drag{transition:none;z-index:5}
+.pc.drag svg{transform:scale(1.12)}
+.arrows{position:absolute;inset:3.2%;width:93.6%;height:93.6%;pointer-events:none;z-index:4}
+.promo{position:absolute;z-index:8;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:4px}
+.promo button{border:0;background:transparent;width:calc(var(--bsize) * .12);padding:2px 2px 4px;border-radius:7px;display:grid;justify-items:center;gap:2px;font-size:.7rem;font-weight:700;color:var(--ink)}
+.promo button svg{width:100%;aspect-ratio:10/11;display:block}
+.promo button:hover,.promo button:focus-visible{background:var(--well)}
+.boardmsg{position:absolute;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none}
+.boardmsg div{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 22px;text-align:center;display:grid;gap:10px;justify-items:center;max-width:84%}
+.boardmsg h2{font-size:1.6rem}
+.ghost{position:fixed;z-index:60;pointer-events:none;width:calc(var(--bsize) / 9 * 1.12);aspect-ratio:10/11;transform:translate(-50%,-50%)}
+
+/* Piece stands (komadai) */
+.stand{width:calc(var(--bsize) + 28px);max-width:100%;min-height:calc(var(--bsize) / 9 * .95 + 12px);display:flex;align-items:center;gap:2px;padding:5px 8px;border-radius:6px;background:var(--stand);
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 2px,transparent 2px 11px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.stand .empty{font-size:.78rem;color:color-mix(in srgb,var(--grid) 70%,transparent);font-weight:700;padding-left:4px}
+.stand .lab{margin-left:auto;font-size:.72rem;font-weight:700;color:color-mix(in srgb,var(--grid) 75%,transparent);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.hp{position:relative;border:0;background:transparent;padding:0;width:calc(var(--bsize) / 9 * .92);aspect-ratio:10/11;border-radius:6px;flex:none;touch-action:none}
+.hp:disabled{cursor:default}
+.hp.sel{background:rgba(46,110,200,.30);box-shadow:inset 0 0 0 2px rgba(46,110,200,.8)}
+.hp.can:hover{background:rgba(255,255,255,.18)}
+.hp .n{position:absolute;right:-3px;bottom:-2px;min-width:1.25em;height:1.25em;padding:0 .25em;border-radius:99px;background:var(--ink);color:var(--panel);font-size:.72rem;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums;z-index:2}
+
+/* Rail */
+.rail{display:grid;gap:12px;min-width:0}
+.card{padding:14px;display:grid;gap:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--well);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:.45rem .4rem;font-weight:700;font-size:.85rem;color:var(--muted);line-height:1.15}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button small{display:block;font-weight:400;font-size:.72rem}
+.field{display:grid;gap:5px}
+.field>label,.field>.lab{font-size:.8rem;font-weight:700;color:var(--muted)}
+.lvlrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.lvlnum{font-family:var(--display);font-size:1.7rem;font-weight:700;width:2.4ch;text-align:center;line-height:1}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.lvlname{font-weight:700}
+.lvlabout{font-size:.82rem;color:var(--muted)}
+.tierpill{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:.08rem .45rem;border-radius:99px;background:var(--well);color:var(--ink);margin-left:6px;vertical-align:1px}
+.ladder{display:grid;grid-template-columns:repeat(35,1fr);gap:2px;margin-top:4px}
+.ladder i{height:6px;border-radius:2px;background:var(--line)}
+.ladder i.on{background:var(--accent)}
+.status{display:flex;align-items:center;gap:10px;font-weight:700}
+.status .ic{width:16px;height:18px;flex:none}
+.status.check{color:var(--bad)}
+.evalbar{height:8px;border-radius:99px;background:var(--well);overflow:hidden;border:1px solid var(--line)}
+.evalbar i{display:block;height:100%;background:var(--ink);transition:width .4s}
+.evaltxt{font-family:var(--mono);font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.moves{max-height:260px;overflow:auto;font-family:var(--mono);font-size:.84rem;display:grid;grid-template-columns:2.6em 1fr 1fr;align-content:start;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.moves .n{color:var(--muted);padding:.22rem .4rem;text-align:right;font-variant-numeric:tabular-nums}
+.moves button{border:0;background:transparent;text-align:left;padding:.22rem .45rem;border-radius:5px;font-family:var(--mono);font-size:.84rem;line-height:1.25;min-width:0}
+.moves button .jp{font-size:.92rem}
+.moves button small{display:block;font-size:.8rem;color:var(--muted)}
+.moves button:hover{background:var(--well)}
+.moves button.cur{background:var(--accent);color:var(--accent-ink)}
+.moves button.cur small{color:inherit;opacity:.8}
+.moves .empty{grid-column:1/-1;padding:.6rem;color:var(--muted);font-family:var(--body);font-size:.86rem}
+.navrow{display:flex;gap:6px;flex-wrap:wrap}
+.navrow .grow{flex:1}
+.ctlgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tcgrid label{display:grid;gap:4px;font-size:.78rem;font-weight:700;color:var(--muted)}
+input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:.4rem .55rem;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.rulesnote{font-size:.8rem;color:var(--muted)}
+.clock{margin-left:8px;flex:none;font-family:var(--mono);font-size:1.08rem;font-weight:600;padding:.18rem .6rem;border-radius:8px;background:var(--well);color:var(--ink);min-width:4.9em;text-align:right;font-variant-numeric:tabular-nums;border:1px solid var(--line);display:flex;align-items:baseline;gap:6px;justify-content:flex-end}
+.clock small{font-size:.66rem;font-family:var(--body);font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.clock.run{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.clock.low{color:var(--bad)}
+.clock.run.low{background:var(--bad);color:#fff;border-color:var(--bad)}
+.clock.out{background:var(--bad);color:#fff;border-color:var(--bad)}
+.drawbox{display:grid;gap:8px;padding:.6rem .7rem;border-radius:10px;background:var(--well);font-size:.9rem}
+.drawbox .row{display:flex;gap:6px;flex-wrap:wrap}
+.official-tag{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:.08rem .45rem;border-radius:99px;background:var(--accent);color:var(--accent-ink);margin-left:6px;vertical-align:2px}
+
+/* Learn */
+.lesson{padding:16px;display:grid;gap:10px}
+.lesson h2{font-size:1.45rem}
+.lesson h2 .jp{font-size:.85em;color:var(--muted);margin-left:.3em}
+.lesson h2 .rom{font-family:var(--body);font-size:.6em;font-weight:400;color:var(--muted);margin-left:.4em;font-style:italic}
+.lesson .txt{font-size:.98rem}
+.lesson .task{padding:.7rem .8rem;border-radius:10px;background:var(--well);font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.lesson .task svg{width:16px;height:18px;flex:none;margin-top:2px}
+.feedback{padding:.65rem .8rem;border-radius:10px;font-weight:700;font-size:.93rem}
+.feedback.good{background:color-mix(in srgb,var(--good) 16%,var(--panel));color:var(--good)}
+.feedback.bad{background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad)}
+.feedback.info{background:var(--well);color:var(--ink);font-weight:400}
+.progress{height:6px;border-radius:99px;background:var(--well);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent)}
+.lessonlist{display:grid;gap:12px;max-height:440px;overflow:auto;padding-right:2px}
+.tiergroup{display:grid;gap:3px}
+.tiergroup h3{font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline}
+.tiergroup h3 span{font-family:var(--body);font-size:.75rem;color:var(--muted);font-weight:400}
+.litem{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;border:0;background:transparent;text-align:left;padding:.32rem .45rem;border-radius:8px;font-size:.9rem}
+.litem:hover{background:var(--well)}
+.litem.cur{background:var(--well);font-weight:700}
+.litem .tick{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.7rem;color:var(--accent-ink)}
+.litem.done .tick{background:var(--good);border-color:var(--good)}
+.kind{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.glossary{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:4px 10px;font-size:.86rem;align-items:center}
+.glossary .jp{font-size:1.1rem}
+.glossary .muted{font-size:.8rem}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 40%,rgba(0,0,0,.55))}
+.modal{width:min(640px,100%);max-height:calc(100% - 16px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px;display:grid;gap:16px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setsec{display:grid;gap:10px}
+.setsec h3{font-size:1.05rem}
+.setrow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.setrow .lab b{display:block;font-size:.93rem}
+.setrow .lab span{font-size:.8rem;color:var(--muted)}
+.setrow .seg{min-width:min(100%,250px)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.swatch{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px;display:grid;gap:5px;justify-items:center;font-size:.74rem;font-weight:700}
+.swatch.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mini{width:56px;height:44px;border-radius:5px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pcpair{display:flex;gap:2px;width:60px;height:36px;justify-content:center;align-items:center;border-radius:5px;padding:2px}
+.pcpair svg{width:28px;height:31px}
+.pickers{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:.85rem}
+.pickers label{display:flex;gap:6px;align-items:center}
+input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--panel);padding:.6rem 1rem;border-radius:10px;font-weight:700;max-width:calc(100vw - 32px)}
+textarea{width:100%;min-height:160px;font-family:var(--mono);font-size:.82rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink)}
+
+@media (max-width:980px){
+  .game{grid-template-columns:minmax(0,1fr)}
+  .rail{max-width:680px;width:100%;margin:0 auto}
+}
+@media (max-width:520px){
+  .brand h1{font-size:1.2rem}
+  .top .right{margin-left:0}
+  .ctlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html[data-motion="off"] .pc{transition:none}
+@media (prefers-reduced-motion:reduce){.thinking{animation:none}.pc{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 45 45" aria-hidden="true"><rect width="45" height="45" rx="10" fill="var(--accent)"/><path d="M22.5 7.5l9.8 4.3 2.7 25.7H10l2.7-25.7z" fill="var(--accent-ink)"/><path d="M17 20.5h11M17 26.5h11M22.5 15v17" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+      <h1>Mitchell D Shogi<span class="jp" lang="ja">将棋</span></h1>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="play" role="tab" aria-selected="true">Play</button>
+      <button data-tab="learn" role="tab" aria-selected="false">Learn</button>
+    </div>
+    <div class="right">
+      <button class="btn small" id="pieceBtn">Pieces</button>
+      <button class="btn small" id="themeBtn" aria-label="Switch light or dark mode"></button>
+      <button class="btn small" id="setBtn">Colours &amp; settings</button>
+    </div>
+  </header>
+
+  <main class="game">
+    <div class="boardcol">
+      <div class="playerbar" id="barTop"></div>
+      <div class="stand" id="standTop"></div>
+      <div class="boardframe" id="boardframe">
+        <div class="files" id="files" aria-hidden="true"></div>
+        <div class="boardwrap" id="boardwrap">
+          <div class="board" id="board"></div>
+          <div class="pieces" id="pieces"></div>
+          <svg class="arrows" id="arrows" viewBox="0 0 900 990" preserveAspectRatio="none"></svg>
+          <div class="boardmsg" id="boardmsg" hidden></div>
+        </div>
+        <div class="ranks" id="ranks" aria-hidden="true"></div>
+      </div>
+      <div class="stand" id="standBot"></div>
+      <div class="playerbar" id="barBot"></div>
+    </div>
+
+    <aside class="rail" id="railPlay">
+      <div class="card panel">
+        <div class="seg" id="modeSeg">
+          <button data-mode="pvc" class="on">You vs computer</button>
+          <button data-mode="pvp">Two players</button>
+          <button data-mode="cvc">Computer vs computer</button>
+        </div>
+        <div id="setupPvc" class="field" style="gap:10px">
+          <div class="field"><span class="lab">Play as</span>
+            <div class="seg" id="colorSeg"><button data-c="s" class="on">Sente<small>moves first</small></button><button data-c="g">Gote<small>moves second</small></button><button data-c="r">Random<small>either side</small></button></div>
+          </div>
+          <div class="field"><label for="lvl">Computer level</label>
+            <div class="lvlrow"><span class="lvlnum" id="lvlNum">8</span><input type="range" id="lvl" min="1" max="35" value="8"></div>
+            <div><span class="lvlname" id="lvlName"></span><span class="tierpill" id="lvlTier"></span></div>
+            <div class="lvlabout" id="lvlAbout"></div>
+            <div class="ladder" id="ladder" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div id="setupCvc" class="field" hidden style="gap:10px">
+          <div class="field"><label for="lvlW">Sente computer</label><select id="lvlW"></select></div>
+          <div class="field"><label for="lvlB">Gote computer</label><select id="lvlB"></select></div>
+          <div class="field"><span class="lab">Move speed</span><div class="seg" id="speedSeg"><button data-sp="slow">Slow</button><button data-sp="normal" class="on">Normal</button><button data-sp="fast">Fast</button></div></div>
+        </div>
+        <div class="field"><label for="tcSel">Clock</label>
+          <select id="tcSel">
+            <option value="none">No clock</option>
+            <optgroup label="Byoyomi (seconds per move)"><option value="b0+10">10 sec per move</option><option value="b0+30">30 sec per move</option><option value="b0+60">1 min per move</option></optgroup>
+            <optgroup label="Main time + byoyomi"><option value="b3+10">3 min + 10 sec byoyomi</option><option value="b5+30">5 min + 30 sec byoyomi</option><option value="b10+30">10 min + 30 sec byoyomi</option><option value="b25+60">25 min + 1 min byoyomi</option><option value="b60+60">60 min + 1 min byoyomi</option></optgroup>
+            <optgroup label="Increment (Fischer)"><option value="f3+2">3 min + 2 sec</option><option value="f5+5">5 min + 5 sec</option><option value="f10+10">10 min + 10 sec</option><option value="f15+10">15 min + 10 sec</option></optgroup>
+            <optgroup label="Sudden death"><option value="f5+0">5 min</option><option value="f10+0">10 min</option><option value="f30+0">30 min</option></optgroup>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+        <div class="tcgrid" id="tcCustom" hidden>
+          <label for="tcWm">Sente minutes <input type="number" id="tcWm" min="0" max="600" step="0.25" value="10"></label>
+          <label for="tcBm">Gote minutes <input type="number" id="tcBm" min="0" max="600" step="0.25" value="10"></label>
+          <label for="tcBonus">Bonus seconds <input type="number" id="tcBonus" min="0" max="300" step="1" value="30"></label>
+          <label for="tcType">Bonus type <select id="tcType"><option value="byo">Byoyomi</option><option value="inc">Increment</option><option value="delay">Delay</option></select></label>
+        </div>
+        <div class="field"><span class="lab">Rules</span>
+          <div class="seg" id="rulesSeg"><button data-r="casual" class="on">Casual</button><button data-r="official">Official (JSA)</button></div>
+          <p class="rulesnote" id="rulesNote"></p>
+        </div>
+        <button class="btn primary" id="newBtn">New game</button>
+      </div>
+
+      <div class="card panel">
+        <div class="status" id="status"><span class="ic"></span><span>Sente to move</span></div>
+        <div class="drawbox" id="drawBox" hidden></div>
+        <div id="evalBox" hidden>
+          <div class="evalbar"><i id="evalFill" style="width:50%"></i></div>
+          <div class="evaltxt"><span id="evalTxt">0</span><span id="evalDepth"></span></div>
+        </div>
+        <div class="moves" id="moves" aria-label="Moves"></div>
+        <div class="navrow">
+          <button class="btn icon small" id="navFirst" aria-label="First position">⏮</button>
+          <button class="btn icon small" id="navPrev" aria-label="Previous move">◀</button>
+          <button class="btn icon small" id="navNext" aria-label="Next move">▶</button>
+          <button class="btn icon small" id="navLast" aria-label="Latest position">⏭</button>
+          <button class="btn small" id="flipBtn">⇅ Flip</button>
+          <span class="grow"></span>
+          <button class="btn small" id="pauseBtn" hidden>Pause</button>
+        </div>
+        <div class="ctlgrid">
+          <button class="btn small" id="undoBtn">Take back</button>
+          <button class="btn small" id="hintBtn">Hint</button>
+          <button class="btn small" id="drawBtn">Offer draw</button>
+          <button class="btn small" id="resignBtn">Resign</button>
+          <button class="btn small" id="kifBtn">Copy KIF</button>
+          <button class="btn small" id="sfenBtn">Copy SFEN</button>
+        </div>
+      </div>
+    </aside>
+
+    <aside class="rail" id="railLearn" hidden>
+      <div class="lesson panel" id="lessonCard"></div>
+      <div class="card panel">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Lessons</h3><span class="muted" id="learnProg" style="font-size:.85rem"></span></div>
+        <div class="progress"><i id="learnBar" style="width:0"></i></div>
+        <div class="lessonlist" id="lessonList"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="overlay" id="ov" hidden><div class="modal" id="ovBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="engine-src">
+var ENGINE = (function () {
+  'use strict';
+  // ---------- Board representation: 11 x 13 mailbox ----------
+  // Playing area: rows 2..10 (ranks a..i, top to bottom from Sente's side), columns 1..9 (files 9..1, left to right).
+  // Two padding rows above and below so knight jumps never leave the array.
+  var W = 11, NSQ = 143, OFF = 32;
+  // Piece types: P L N S B R G K, promoted = type + 8 (tokin, +L, +N, +S, horse, dragon). Gote colour bit 16.
+  var P = 1, L = 2, N = 3, S = 4, B = 5, R = 6, G = 7, K = 8, HORSE = 13, DRAGON = 14, GOTE = 16;
+  var MATE = 100000, INF = 1000000, MAXPLY = 96;
+  var LETTERS = ' PLNSBRGK';
+
+  function sqOf(file, rank) { return (rank + 1) * W + (10 - file); }
+  function fileOf(sq) { return 10 - sq % W; }
+  function rankOf(sq) { return ((sq / W) | 0) - 1; }
+  function sqName(sq) { return fileOf(sq) + 'abcdefghi'[rankOf(sq) - 1]; }
+  function sqParse(s) { return sqOf(+s[0], s.charCodeAt(1) - 96); }
+  var SQS = []; for (var r0 = 1; r0 <= 9; r0++) for (var f0 = 9; f0 >= 1; f0--) SQS.push(sqOf(f0, r0));
+
+  // Move: to | from<<8 | promote<<16 | dropType<<17 | captured<<20
+  function mv(from, to, pr, drop, cap) { return to | (from << 8) | (pr << 16) | (drop << 17) | (cap << 20); }
+  function mTo(m) { return m & 255; }
+  function mFrom(m) { return (m >> 8) & 255; }
+  function mPromo(m) { return (m >> 16) & 1; }
+  function mDrop(m) { return (m >> 17) & 7; }
+  function mCap(m) { return (m >> 20) & 31; }
+
+  // ---------- Movement tables (Sente's view; Gote's are mirrored) ----------
+  var GOLD_S = [-12, -11, -10, -1, 1, 11], KING_S = [-12, -11, -10, -1, 1, 10, 11, 12];
+  var BASE_STEPS = [[], [-11], [], [-23, -21], [-12, -11, -10, 10, 12], [], [], GOLD_S, KING_S, GOLD_S, GOLD_S, GOLD_S, GOLD_S, [-11, -1, 1, 11], [-12, -10, 10, 12]];
+  var BASE_SLIDES = [[], [], [-11], [], [], [-12, -10, 10, 12], [-11, -1, 1, 11], [], [], [], [], [], [], [-12, -10, 10, 12], [-11, -1, 1, 11]];
+  var STEPS = [], SLIDES = [], CANSTEP = new Uint8Array(32 * 64);
+  for (var pc0 = 0; pc0 < 32; pc0++) {
+    var t0 = pc0 & 15, sg = pc0 & GOTE ? -1 : 1;
+    STEPS[pc0] = (BASE_STEPS[t0] || []).map(function (d) { return d * sg; });
+    SLIDES[pc0] = (BASE_SLIDES[t0] || []).map(function (d) { return d * sg; });
+    for (var i0 = 0; i0 < STEPS[pc0].length; i0++) CANSTEP[pc0 * 64 + STEPS[pc0][i0] + 32] = 1;
+  }
+  var DIR8 = [-12, -11, -10, -1, 1, 10, 11, 12], ORTH = [-11, -1, 1, 11], DIAG = [-12, -10, 10, 12];
+  var DIST = new Uint8Array(NSQ * NSQ);
+  for (var a0 = 0; a0 < NSQ; a0++) for (var b0 = 0; b0 < NSQ; b0++) DIST[a0 * NSQ + b0] = Math.max(Math.abs(a0 % W - b0 % W), Math.abs(((a0 / W) | 0) - ((b0 / W) | 0)));
+
+  // ---------- Zobrist keys (two 32-bit halves) ----------
+  var seed = 0x2545F491;
+  function rnd32() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed | 0; }
+  var ZL = new Int32Array(32 * NSQ), ZH = new Int32Array(32 * NSQ), HZL = new Int32Array(16 * 20), HZH = new Int32Array(16 * 20);
+  for (var z = 0; z < ZL.length; z++) { ZL[z] = rnd32(); ZH[z] = rnd32(); }
+  for (z = 0; z < HZL.length; z++) { HZL[z] = rnd32(); HZH[z] = rnd32(); }
+  var SIDEL = rnd32(), SIDEH = rnd32();
+
+  function inZone(side, sq) { return side ? sq >= 88 : sq < 55; }
+  function lastRank(side, sq) { return side ? sq >= 110 : sq < 33; }
+  function last2(side, sq) { return side ? sq >= 99 : sq < 44; }
+  function mustPromote(t, side, to) { return ((t === P || t === L) && lastRank(side, to)) || (t === N && last2(side, to)); }
+
+  var START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1';
+  var SFEN_CH = { P: P, L: L, N: N, S: S, B: B, R: R, G: G, K: K };
+
+  // ---------- Position ----------
+  function Shogi(sfen) {
+    this.b = new Int8Array(NSQ);
+    this.hand = new Int8Array(16);
+    this.ks = new Int32Array(2);
+    this.pf = new Int8Array(22);
+    this.uM = new Int32Array(1200); this.uL = new Int32Array(1200); this.uH = new Int32Array(1200); this.uC = new Uint8Array(1200);
+    this.n = 0; this.track = false;
+    this.load(sfen || START);
+  }
+  Shogi.prototype.load = function (sfen) {
+    var b = this.b, i, parts = sfen.trim().split(/\s+/);
+    for (i = 0; i < NSQ; i++) b[i] = OFF;
+    for (i = 0; i < 81; i++) b[SQS[i]] = 0;
+    this.hand.fill(0); this.pf.fill(0); this.ks[0] = this.ks[1] = 0;
+    var rows = parts[0].split('/'), rank, file, ch, prom;
+    for (rank = 1; rank <= 9; rank++) {
+      var row = rows[rank - 1] || ''; file = 9; prom = 0;
+      for (i = 0; i < row.length; i++) {
+        ch = row[i];
+        if (ch === '+') { prom = 1; continue; }
+        if (/\d/.test(ch)) { file -= +ch; continue; }
+        var t = SFEN_CH[ch.toUpperCase()]; if (!t) continue;
+        var col = ch === ch.toUpperCase() ? 0 : GOTE;
+        if (prom) t += 8;
+        var sq = sqOf(file, rank); b[sq] = t | col;
+        if (t === K) this.ks[col ? 1 : 0] = sq;
+        if (t === P) this.pf[(col ? 11 : 0) + file]++;
+        file--; prom = 0;
+      }
+    }
+    this.side = parts[1] === 'w' ? 1 : 0;
+    var h = parts[2] || '-', cnt = 0;
+    if (h !== '-') for (i = 0; i < h.length; i++) {
+      ch = h[i];
+      if (/\d/.test(ch)) { cnt = cnt * 10 + +ch; continue; }
+      var ht = SFEN_CH[ch.toUpperCase()];
+      if (ht && ht !== K) this.hand[(ch === ch.toUpperCase() ? 0 : 8) + ht] += cnt || 1;
+      cnt = 0;
+    }
+    this.moveNo = +(parts[3] || 1);
+    this.n = 0;
+    this.rehash();
+  };
+  Shogi.prototype.rehash = function () {
+    var l = 0, h = 0, b = this.b;
+    for (var i = 0; i < 81; i++) { var sq = SQS[i], p = b[sq]; if (p) { l ^= ZL[p * NSQ + sq]; h ^= ZH[p * NSQ + sq]; } }
+    for (var k = 1; k < 8; k++) for (var s = 0; s < 2; s++) { var c = this.hand[s * 8 + k]; l ^= HZL[(s * 8 + k) * 20 + c]; h ^= HZH[(s * 8 + k) * 20 + c]; }
+    if (this.side) { l ^= SIDEL; h ^= SIDEH; }
+    this.hl = l; this.hh = h;
+  };
+  Shogi.prototype.sfen = function () {
+    var out = [], b = this.b;
+    for (var rank = 1; rank <= 9; rank++) {
+      var row = '', e = 0;
+      for (var file = 9; file >= 1; file--) {
+        var p = b[sqOf(file, rank)];
+        if (!p) { e++; continue; }
+        if (e) { row += e; e = 0; }
+        var t = p & 15, base = t > 8 ? t - 8 : t, ch = LETTERS[base];
+        row += (t > 8 ? '+' : '') + (p & GOTE ? ch.toLowerCase() : ch);
+      }
+      if (e) row += e;
+      out.push(row);
+    }
+    var hs = '', order = [R, B, G, S, N, L, P];
+    for (var s = 0; s < 2; s++) for (var i = 0; i < 7; i++) {
+      var c = this.hand[s * 8 + order[i]]; if (!c) continue;
+      var lc = LETTERS[order[i]]; hs += (c > 1 ? c : '') + (s ? lc.toLowerCase() : lc);
+    }
+    return out.join('/') + ' ' + (this.side ? 'w' : 'b') + ' ' + (hs || '-') + ' ' + (this.moveNo + this.n);
+  };
+
+  // Is square sq attacked by side `by`?
+  Shogi.prototype.attacked = function (sq, by) {
+    var b = this.b, col = by << 4, i, d, p, t, to;
+    for (i = 0; i < 8; i++) {
+      d = DIR8[i]; p = b[sq - d];
+      if (p && p !== OFF && (p & GOTE) === col && CANSTEP[p * 64 + d + 32]) return true;
+    }
+    if (by) { if (b[sq - 23] === (N | GOTE) || b[sq - 21] === (N | GOTE)) return true; }
+    else if (b[sq + 23] === N || b[sq + 21] === N) return true;
+    for (i = 0; i < 4; i++) {
+      d = ORTH[i]; to = sq + d;
+      while ((p = b[to]) === 0) to += d;
+      if (p !== OFF && (p & GOTE) === col) {
+        t = p & 15;
+        if (t === R || t === DRAGON) return true;
+        if (t === L && d === (by ? -11 : 11)) return true;
+      }
+    }
+    for (i = 0; i < 4; i++) {
+      d = DIAG[i]; to = sq + d;
+      while ((p = b[to]) === 0) to += d;
+      if (p !== OFF && (p & GOTE) === col) { t = p & 15; if (t === B || t === HORSE) return true; }
+    }
+    return false;
+  };
+  Shogi.prototype.inCheck = function () { return this.attacked(this.ks[this.side], this.side ^ 1); };
+  Shogi.prototype.checkOf = function (side) { return this.attacked(this.ks[side], side ^ 1); };
+
+  // ---------- Make / unmake ----------
+  Shogi.prototype.make = function (m) {
+    var to = m & 255, from = (m >> 8) & 255, pr = (m >> 16) & 1, dt = (m >> 17) & 7, cap = (m >> 20) & 31;
+    var us = this.side, col = us << 4, b = this.b, hand = this.hand, hl = this.hl, hh = this.hh, n = this.n, hi, c, pc;
+    this.uM[n] = m; this.uL[n] = hl; this.uH[n] = hh;
+    if (dt) {
+      pc = dt | col; hi = us * 8 + dt; c = hand[hi];
+      hl ^= HZL[hi * 20 + c] ^ HZL[hi * 20 + c - 1]; hh ^= HZH[hi * 20 + c] ^ HZH[hi * 20 + c - 1];
+      hand[hi] = c - 1;
+      b[to] = pc; hl ^= ZL[pc * NSQ + to]; hh ^= ZH[pc * NSQ + to];
+      if (dt === P) this.pf[us * 11 + fileOf(to)]++;
+    } else {
+      pc = b[from];
+      hl ^= ZL[pc * NSQ + from]; hh ^= ZH[pc * NSQ + from]; b[from] = 0;
+      if (cap) {
+        hl ^= ZL[cap * NSQ + to]; hh ^= ZH[cap * NSQ + to];
+        var ct = cap & 15, base = ct > 8 ? ct - 8 : ct;
+        hi = us * 8 + base; c = hand[hi];
+        hl ^= HZL[hi * 20 + c] ^ HZL[hi * 20 + c + 1]; hh ^= HZH[hi * 20 + c] ^ HZH[hi * 20 + c + 1];
+        hand[hi] = c + 1;
+        if (ct === P) this.pf[(us ^ 1) * 11 + fileOf(to)]--;
+      }
+      var np = pc + (pr << 3);
+      if (pr && (pc & 15) === P) this.pf[us * 11 + fileOf(from)]--;
+      b[to] = np; hl ^= ZL[np * NSQ + to]; hh ^= ZH[np * NSQ + to];
+      if ((pc & 15) === K) this.ks[us] = to;
+    }
+    this.side = us ^ 1; this.hl = hl ^ SIDEL; this.hh = hh ^ SIDEH;
+    this.n = n + 1;
+    if (this.track) this.uC[n] = this.inCheck() ? 1 : 0;
+  };
+  Shogi.prototype.unmake = function () {
+    var n = --this.n, m = this.uM[n];
+    this.hl = this.uL[n]; this.hh = this.uH[n];
+    var us = this.side ^ 1; this.side = us;
+    if (m === 0) return; // null move
+    var to = m & 255, from = (m >> 8) & 255, pr = (m >> 16) & 1, dt = (m >> 17) & 7, cap = (m >> 20) & 31, b = this.b;
+    if (dt) {
+      b[to] = 0; this.hand[us * 8 + dt]++;
+      if (dt === P) this.pf[us * 11 + fileOf(to)]--;
+    } else {
+      var np = b[to], pc = np - (pr << 3);
+      b[from] = pc; b[to] = cap;
+      if (cap) {
+        var ct = cap & 15, base = ct > 8 ? ct - 8 : ct;
+        this.hand[us * 8 + base]--;
+        if (ct === P) this.pf[(us ^ 1) * 11 + fileOf(to)]++;
+      }
+      if (pr && (pc & 15) === P) this.pf[us * 11 + fileOf(from)]++;
+      if ((pc & 15) === K) this.ks[us] = from;
+    }
+  };
+  Shogi.prototype.makeNull = function () {
+    var n = this.n; this.uM[n] = 0; this.uL[n] = this.hl; this.uH[n] = this.hh;
+    this.side ^= 1; this.hl ^= SIDEL; this.hh ^= SIDEH; this.n = n + 1;
+  };
+
+  // ---------- Move generation ----------
+  // mode 0: every legal-shaped move (for people); 1: search (skips pointless non-promotions of pawn, bishop and rook);
+  // 2: captures and promotions only (quiescence)
+  Shogi.prototype.gen = function (list, mode) {
+    var b = this.b, us = this.side, col = us << 4, cnt = 0, i, j, sq, p, t, d, to, q, steps, slides;
+    for (i = 0; i < 81; i++) {
+      sq = SQS[i]; p = b[sq];
+      if (!p || (p & GOTE) !== col) continue;
+      t = p & 15; steps = STEPS[p]; slides = SLIDES[p];
+      for (j = 0; j < steps.length; j++) {
+        to = sq + steps[j]; q = b[to];
+        if (q === OFF || (q && (q & GOTE) === col)) continue;
+        cnt = this.addMove(list, cnt, sq, to, t, q, mode);
+      }
+      for (j = 0; j < slides.length; j++) {
+        d = slides[j]; to = sq + d;
+        while (true) {
+          q = b[to];
+          if (q === OFF) break;
+          if (q) { if ((q & GOTE) !== col) cnt = this.addMove(list, cnt, sq, to, t, q, mode); break; }
+          cnt = this.addMove(list, cnt, sq, to, t, 0, mode);
+          to += d;
+        }
+      }
+    }
+    if (mode === 2) return cnt;
+    var hand = this.hand, base = us * 8;
+    for (t = 1; t < 8; t++) {
+      if (!hand[base + t]) continue;
+      for (i = 0; i < 81; i++) {
+        sq = SQS[i];
+        if (b[sq]) continue;
+        if (t <= N) {
+          if (t === N ? last2(us, sq) : lastRank(us, sq)) continue;
+          if (t === P && this.pf[us * 11 + fileOf(sq)]) continue;
+        }
+        list[cnt++] = sq | (t << 17);
+      }
+    }
+    return cnt;
+  };
+  Shogi.prototype.addMove = function (list, cnt, from, to, t, q, mode) {
+    var us = this.side, base = to | (from << 8) | (q << 20);
+    if (t <= R && (inZone(us, to) || inZone(us, from))) {
+      list[cnt++] = base | 65536;
+      if (mustPromote(t, us, to)) return cnt;
+      if (mode >= 1 && (t === P || t === B || t === R)) return cnt;
+      if (mode === 2 && !q) return cnt;
+      list[cnt++] = base;
+      return cnt;
+    }
+    if (mode === 2 && !q) return cnt;
+    list[cnt++] = base;
+    return cnt;
+  };
+  // after make(m): was it legal for the side that just moved?
+  Shogi.prototype.wasLegal = function (m, depth) {
+    var us = this.side ^ 1;
+    if (this.attacked(this.ks[us], this.side)) return false;
+    if (((m >> 17) & 7) === P) {
+      var to = m & 255, fwd = us ? 11 : -11;
+      if (this.b[to + fwd] === (K | (this.side << 4)) && !(depth > 0) && !this.hasLegal(1)) return false; // pawn-drop mate
+    }
+    return true;
+  };
+  Shogi.prototype.hasLegal = function (depth) {
+    var list = this._hl || (this._hl = new Int32Array(1000));
+    var c = this.gen(list, 1);
+    for (var i = 0; i < c; i++) { this.make(list[i]); var ok = this.wasLegal(list[i], depth); this.unmake(); if (ok) return true; }
+    return false;
+  };
+  Shogi.prototype.legalMoves = function (all) {
+    var list = new Int32Array(1000), c = this.gen(list, all === false ? 1 : 0), out = [];
+    var tr = this.track; this.track = false;
+    for (var i = 0; i < c; i++) { this.make(list[i]); if (this.wasLegal(list[i])) out.push(list[i]); this.unmake(); }
+    this.track = tr;
+    return out;
+  };
+  Shogi.prototype.usi = function (m) {
+    var dt = mDrop(m);
+    if (dt) return LETTERS[dt] + '*' + sqName(mTo(m));
+    return sqName(mFrom(m)) + sqName(mTo(m)) + (mPromo(m) ? '+' : '');
+  };
+  Shogi.prototype.findUsi = function (s) {
+    var ms = this.legalMoves();
+    for (var i = 0; i < ms.length; i++) if (this.usi(ms[i]) === s) return ms[i];
+    return 0;
+  };
+  Shogi.prototype.isRep = function () {
+    var n = this.n, hl = this.hl, hh = this.hh, lim = Math.max(0, n - 120);
+    for (var i = n - 4; i >= lim; i -= 2) {
+      if (this.uM[i] === 0 || this.uM[i + 1] === 0) return false;
+      if (this.uL[i] === hl && this.uH[i] === hh) return true;
+    }
+    return false;
+  };
+
+  // ---------- Game rules ----------
+  // Entering-king declaration (27-point rule): king in the enemy camp, ten other pieces there,
+  // 28 points for Sente or 27 for Gote (rook and bishop 5, others 1), counting pieces in hand.
+  Shogi.prototype.impasse = function (side) {
+    var b = this.b, col = side << 4, k = this.ks[side], pts = 0, cnt = 0, i;
+    var camp = function (sq) { return side ? sq >= 88 : sq < 55; };
+    var kingIn = camp(k);
+    for (i = 0; i < 81; i++) {
+      var sq = SQS[i], p = b[sq];
+      if (!p || (p & GOTE) !== col || (p & 15) === K || !camp(sq)) continue;
+      cnt++; var t = p & 15; pts += (t === B || t === R || t === HORSE || t === DRAGON) ? 5 : 1;
+    }
+    for (i = 1; i < 8; i++) pts += this.hand[side * 8 + i] * (i === B || i === R ? 5 : 1);
+    var need = side ? 27 : 28;
+    return { kingIn: kingIn, pieces: cnt, points: pts, need: need, ok: kingIn && cnt >= 10 && pts >= need && !this.checkOf(side) };
+  };
+  Shogi.prototype.canDeclare = function () { return this.impasse(this.side).ok; };
+  // repeated positions since the start of the game (needs track = true for the perpetual-check test)
+  Shogi.prototype.repCount = function () {
+    var c = 1, first = -1;
+    for (var i = this.n - 2; i >= 0; i -= 2) if (this.uL[i] === this.hl && this.uH[i] === this.hh) { c++; first = i; }
+    return { count: c, first: first };
+  };
+  Shogi.prototype.status = function () {
+    var side = this.side;
+    if (!this.hasLegal(0)) {
+      var chk = this.inCheck();
+      return { winner: side ^ 1, reason: chk ? 'checkmate' : 'no legal moves' };
+    }
+    var rc = this.repCount();
+    if (rc.count >= 4) {
+      // perpetual check: if every move by one side since the first occurrence gave check, that side loses
+      for (var s = 0; s < 2; s++) {
+        var all = true, any = false;
+        for (var i = rc.first; i < this.n; i++) {
+          var mover = (side + (this.n - i)) & 1; // side that made move i
+          if (mover !== s) continue;
+          any = true; if (!this.uC[i]) { all = false; break; }
+        }
+        if (any && all) return { winner: s ^ 1, reason: 'perpetual check' };
+      }
+      return { winner: -1, reason: 'repetition (sennichite)' };
+    }
+    if (this.n >= 512) return { winner: -1, reason: 'the 512-move limit' };
+    return null;
+  };
+
+  // ---------- Notation ----------
+  var JP_PIECE = ['', '歩', '香', '桂', '銀', '角', '飛', '金', '玉', 'と', '成香', '成桂', '成銀', '馬', '龍'];
+  var EN_PIECE = ['', 'P', 'L', 'N', 'S', 'B', 'R', 'G', 'K', '+P', '+L', '+N', '+S', '+B', '+R'];
+  var ZEN = '０１２３４５６７８９', KAN = '〇一二三四五六七八九';
+  // Western (Hodges) and Japanese move text. prevTo: destination of the previous move (for 同).
+  Shogi.prototype.notation = function (m, prevTo, legal) {
+    legal = legal || this.legalMoves();
+    var to = mTo(m), from = mFrom(m), dt = mDrop(m), us = this.side;
+    var t = dt || (this.b[from] & 15), cap = mCap(m);
+    var others = dt ? [] : legal.filter(function (x) { return x !== m && !mDrop(x) && mTo(x) === to && mFrom(x) !== from && (this.b[mFrom(x)] & 15) === t; }, this);
+    var otherFroms = []; others.forEach(function (x) { if (otherFroms.indexOf(mFrom(x)) < 0) otherFroms.push(mFrom(x)); });
+    var boardCanReach = dt && legal.some(function (x) { return !mDrop(x) && mTo(x) === to && (this.b[mFrom(x)] & 15) === dt; }, this);
+    var canProm = !dt && t <= R && (inZone(us, to) || inZone(us, from));
+    // Western
+    var w = EN_PIECE[t] + (otherFroms.length ? sqName(from) : '') + (dt ? '*' : cap ? 'x' : '-') + sqName(to);
+    if (canProm) w += mPromo(m) ? '+' : (mustPromote(t, us, to) ? '' : '=');
+    // Japanese
+    var j = (prevTo === to ? '同' + (JP_PIECE[t].length === 1 ? '　' : '') : ZEN[fileOf(to)] + KAN[rankOf(to)]) + JP_PIECE[t];
+    if (otherFroms.length) j += this.jpRel(from, to, otherFroms, t);
+    if (canProm) j += mPromo(m) ? '成' : '不成';
+    if (dt && boardCanReach) j += '打';
+    var kif = (prevTo === to ? '同　' : ZEN[fileOf(to)] + KAN[rankOf(to)]) + JP_PIECE[t] + (canProm && mPromo(m) ? '成' : canProm ? '不成' : '') + (dt ? '打' : '(' + fileOf(from) + rankOf(from) + ')');
+    return { w: w, j: j, kif: kif };
+  };
+  // relative-position words for ambiguous Japanese moves
+  Shogi.prototype.jpRel = function (from, to, others, t) {
+    var us = this.side, fwd = function (a, c) { var d = rankOf(c) - rankOf(a); return us ? d : -d; };
+    var dir = function (f) { var d = fwd(f, to); return d > 0 ? '上' : d < 0 ? '引' : '寄'; };
+    var mine = dir(from), clash = others.some(function (o) { return dir(o) === mine; });
+    if (!clash) return mine;
+    var sameDir = others.filter(function (o) { return dir(o) === mine; });
+    if (mine === '上' && fileOf(from) === fileOf(to) && t !== B && t !== R && t !== HORSE && t !== DRAGON) return '直';
+    // right/left from the mover's own point of view
+    var right = function (a) { return us ? fileOf(a) : -fileOf(a); };
+    var all = sameDir.concat([from]).sort(function (a, c) { return right(c) - right(a); });
+    var word = all[0] === from ? '右' : all[all.length - 1] === from ? '左' : '';
+    return word + (others.length > sameDir.length ? mine : '');
+  };
+
+  // ---------- Evaluation ----------
+  //            .   P    L    N    S    B    R    G    K   +P   +L   +N   +S  horse dragon
+  var VAL =  [0,  90, 315, 405, 495, 855, 990, 540,   0, 540, 540, 540, 540, 945, 1395];
+  var HANDV = [0, 100, 345, 445, 545, 940, 1090, 595];
+  var SEEV = [0, 1, 3, 4, 5, 8, 10, 6, 100, 6, 6, 6, 6, 10, 13];
+  // bonus by distance to own king (defence) and to enemy king (attack), index = Chebyshev distance 0..8
+  var DEF_T = [], ATT_T = [], AW = [];
+  (function () {
+    var z = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var gd = [0, 50, 28, 6, 0, 0, 0, 0, 0], sd = [0, 42, 26, 6, 0, 0, 0, 0, 0];
+    var ga = [0, 55, 38, 16, 5, 0, 0, 0, 0], sa = [0, 45, 32, 15, 5, 0, 0, 0, 0], na = [0, 10, 34, 24, 8, 0, 0, 0, 0];
+    var pa = [0, 18, 20, 10, 2, 0, 0, 0, 0], la = [0, 12, 12, 8, 2, 0, 0, 0, 0], ra = [0, 25, 20, 14, 8, 4, 0, 0, 0], da = [0, 70, 50, 28, 12, 4, 0, 0, 0];
+    for (var t = 0; t < 15; t++) { DEF_T[t] = z; ATT_T[t] = z; AW[t] = 0; }
+    DEF_T[G] = gd; DEF_T[S] = sd; DEF_T[9] = DEF_T[10] = DEF_T[11] = DEF_T[12] = [0, 30, 16, 4, 0, 0, 0, 0, 0];
+    ATT_T[G] = ga; ATT_T[S] = sa; ATT_T[N] = na; ATT_T[P] = pa; ATT_T[L] = la; ATT_T[B] = ra; ATT_T[R] = ra;
+    ATT_T[9] = ATT_T[10] = ATT_T[11] = ATT_T[12] = ga; ATT_T[HORSE] = da; ATT_T[DRAGON] = da;
+    AW[P] = 1; AW[L] = 2; AW[N] = 3; AW[S] = 4; AW[G] = 4; AW[B] = 4; AW[R] = 5; AW[9] = AW[10] = AW[11] = AW[12] = 4; AW[HORSE] = 6; AW[DRAGON] = 8;
+  })();
+  var HP = [0, 1, 2, 3, 4, 5, 6, 4]; // drop pressure of pieces in hand
+  // king placement (Sente's view): by distance from own back rank, and by file
+  var K_RANK = [0, 0, -30, -70, -100, -120, -110, -100, -90];
+  var K_FILE = [0, 12, 30, 26, 4, -18, 4, 26, 30, 12]; // index = file 1..9
+  var KPST = [new Int16Array(NSQ), new Int16Array(NSQ)];
+  SQS.forEach(function (sq) {
+    var f = fileOf(sq), r = rankOf(sq);
+    KPST[0][sq] = K_RANK[9 - r] + K_FILE[f];
+    KPST[1][sq] = K_RANK[r - 1] + K_FILE[f];
+  });
+
+  function evaluate(pos, mode) {
+    var b = pos.b, hand = pos.hand, s = 0, i, sq, p, t, g, v, k0 = pos.ks[0], k1 = pos.ks[1];
+    for (i = 1; i < 8; i++) s += (hand[i] - hand[8 + i]) * HANDV[i];
+    if (mode === 'mat') {
+      for (i = 0; i < 81; i++) { p = b[SQS[i]]; if (p) s += p & GOTE ? -VAL[p & 15] : VAL[p & 15]; }
+      return pos.side ? -s : s;
+    }
+    var full = mode === 'full', att0 = 0, att1 = 0, phase = 0, mob = 0;
+    for (i = 0; i < 81; i++) {
+      sq = SQS[i]; p = b[sq]; if (!p) continue;
+      t = p & 15; if (t === K) continue;
+      g = p & GOTE;
+      var own = g ? k1 : k0, enemy = g ? k0 : k1, dE = DIST[sq * NSQ + enemy];
+      v = VAL[t] + DEF_T[t][DIST[sq * NSQ + own]] + ATT_T[t][dE];
+      if (t >= B && t !== G) phase += (t === B || t === HORSE) ? 1 : 2;
+      if (dE <= 2) { if (g) att0 += AW[t] * (3 - dE); else att1 += AW[t] * (3 - dE); }
+      if (full) {
+        if (t === B || t === R || t === HORSE || t === DRAGON) {
+          var sl = SLIDES[p], c = 0;
+          for (var j = 0; j < sl.length; j++) { var to = sq + sl[j]; while (b[to] === 0) { c++; to += sl[j]; } if (b[to] !== OFF && (b[to] & GOTE) !== g) c++; }
+          v += c * 3;
+        }
+        if (t === N || t === L) { // stuck short-range pieces deep in the enemy camp are weak
+          var rr = g ? 10 - rankOf(sq) : rankOf(sq);
+          if (rr <= 2) v -= 40;
+        }
+      }
+      s += g ? -v : v;
+    }
+    for (i = 1; i < 8; i++) phase += (hand[i] + hand[8 + i]) * (i === B ? 1 : i === R ? 2 : 0);
+    var kw = phase >= 4 ? 1 : phase / 4;
+    s += (KPST[0][k0] - KPST[1][k1]) * kw;
+    if (full) {
+      s -= kingDanger(pos, 0, att0);
+      s += kingDanger(pos, 1, att1);
+    }
+    s = s | 0;
+    return pos.side ? -s : s;
+  }
+  function kingDanger(pos, c, att) {
+    var b = pos.b, k = pos.ks[c], open = 0, shield = 0, e = c ^ 1, hp = 0;
+    for (var i = 0; i < 8; i++) { var q = b[k + DIR8[i]]; if (q === OFF) continue; if (!q) open++; else if ((q & GOTE) === (c << 4)) shield++; }
+    for (var t = 1; t < 8; t++) hp += pos.hand[e * 8 + t] * HP[t];
+    var danger = att + hp * (1 + open) * 0.35;
+    return Math.min(1200, (danger * danger) * 0.22 + danger * 3) - shield * 10;
+  }
+
+  // ---------- Transposition table ----------
+  var TT_BITS = 21, TT_SIZE = 1 << TT_BITS, TT_MASK = TT_SIZE - 1;
+  var ttL = new Int32Array(TT_SIZE), ttH = new Int32Array(TT_SIZE), ttM = new Int32Array(TT_SIZE), ttS = new Int32Array(TT_SIZE), ttD = new Int8Array(TT_SIZE), ttF = new Int8Array(TT_SIZE);
+  var EXACT = 1, LOWER = 2, UPPER = 3;
+  function ttClear() { ttF.fill(0); }
+  var STOP = { stop: true };
+  var LMR = [];
+  for (var dd = 0; dd < 64; dd++) { LMR[dd] = []; for (var mm = 0; mm < 128; mm++) LMR[dd][mm] = dd && mm ? Math.max(0, Math.floor(0.6 + Math.log(dd) * Math.log(mm) / 2.1)) : 0; }
+
+  function Searcher(pos, opt) {
+    this.pos = pos; this.ev = opt.eval || 'full'; this.q = opt.q !== false; this.time = opt.time || 1e9; this.adv = !!opt.adv;
+    this.t0 = Date.now(); this.nodes = 0; this.seldepth = 0;
+    this.lists = []; this.scores = [];
+    for (var i = 0; i < MAXPLY + 20; i++) { this.lists.push(new Int32Array(1000)); this.scores.push(new Int32Array(1000)); }
+    this.killers = new Int32Array((MAXPLY + 20) * 2);
+    this.hist = new Int32Array(32 * NSQ);
+    this.counter = new Int32Array(32 * NSQ);
+    this.rootBest = 0; this.rootScore = 0; this.contempt = opt.contempt || 0;
+    this.dropLimit = opt.dropLimit || 0;
+  }
+  Searcher.prototype.check = function () { if ((++this.nodes & 2047) === 0 && Date.now() - this.t0 > this.time) throw STOP; };
+  Searcher.prototype.pieceOf = function (m) { var dt = mDrop(m); return dt ? (dt | (this.pos.side << 4)) : this.pos.b[mFrom(m)]; };
+  Searcher.prototype.order = function (list, sc, cnt, ttMove, ply, prev) {
+    var k1 = this.killers[ply * 2], k2 = this.killers[ply * 2 + 1], pos = this.pos, b = pos.b, cm = prev ? this.counter[(pos.b[mTo(prev)] & 31) * NSQ + mTo(prev)] : 0;
+    var ks = pos.ks[pos.side ^ 1];
+    for (var i = 0; i < cnt; i++) {
+      var m = list[i], s;
+      if (m === ttMove) s = 1 << 29;
+      else {
+        var cap = mCap(m), dt = mDrop(m), pc = dt ? (dt | (pos.side << 4)) : b[mFrom(m)];
+        if (cap) s = 1e7 + SEEV[cap & 15] * 64 - SEEV[pc & 15] + (mPromo(m) ? 50 : 0);
+        else if (mPromo(m) && (pc & 15) !== N && (pc & 15) !== L) s = 9e6 + SEEV[pc & 15];
+        else if (m === k1) s = 8e6; else if (m === k2) s = 7.9e6; else if (m === cm) s = 7.8e6;
+        else {
+          s = this.hist[(pc & 31) * NSQ + mTo(m)];
+          if (dt) { var de = DIST[mTo(m) * NSQ + ks]; s += de <= 2 ? 0 : -2000 - de * 300; }
+        }
+      }
+      sc[i] = s;
+    }
+  };
+  function pick(list, sc, cnt, i) {
+    var bi = i, bs = sc[i];
+    for (var j = i + 1; j < cnt; j++) if (sc[j] > bs) { bs = sc[j]; bi = j; }
+    if (bi !== i) { var t = list[i]; list[i] = list[bi]; list[bi] = t; t = sc[i]; sc[i] = sc[bi]; sc[bi] = t; }
+    return list[i];
+  }
+  Searcher.prototype.quiesce = function (alpha, beta, ply, qd) {
+    this.check();
+    var pos = this.pos;
+    if (ply > this.seldepth) this.seldepth = ply;
+    var inCheck = pos.inCheck(), stand = -INF;
+    if (ply >= MAXPLY + 10) return evaluate(pos, this.ev);
+    if (!inCheck) {
+      stand = evaluate(pos, this.ev);
+      if (stand >= beta || !this.q || qd > 14) return stand;
+      if (stand > alpha) alpha = stand;
+    } else if (qd > 5) return evaluate(pos, this.ev);
+    var list = this.lists[ply], sc = this.scores[ply];
+    var cnt = pos.gen(list, inCheck ? 1 : 2);
+    this.order(list, sc, cnt, 0, ply, 0);
+    var best = inCheck ? -MATE + ply : stand, legal = 0;
+    for (var i = 0; i < cnt; i++) {
+      var m = pick(list, sc, cnt, i), cap = mCap(m);
+      if (!inCheck) {
+        var gain = (cap ? VAL[cap & 15] : 0) + (mPromo(m) ? 300 : 0);
+        if (stand + gain + 200 < alpha && !mPromo(m)) continue;
+        if (this.adv && cap) { // skip captures that obviously lose material
+          var mover = pos.b[mFrom(m)] & 15;
+          if (SEEV[mover] > SEEV[cap & 15] + 1 && pos.attacked(mTo(m), pos.side ^ 1)) continue;
+        }
+      }
+      pos.make(m);
+      if (!pos.wasLegal(m)) { pos.unmake(); continue; }
+      legal++;
+      var v = -this.quiesce(-beta, -alpha, ply + 1, qd + 1);
+      pos.unmake();
+      if (v > best) { best = v; if (v > alpha) { alpha = v; if (v >= beta) return v; } }
+    }
+    return best;
+  };
+  Searcher.prototype.negamax = function (depth, alpha, beta, ply, nullOk, prev) {
+    var pos = this.pos;
+    this.check();
+    var inCheck = pos.inCheck(), pv = beta - alpha > 1;
+    if (ply) {
+      if (pos.isRep()) return inCheck ? 1500 : -this.contempt; // repeating by giving check loses in shogi
+      alpha = Math.max(alpha, -MATE + ply); beta = Math.min(beta, MATE - ply - 1);
+      if (alpha >= beta) return alpha;
+    }
+    if (inCheck && ply < MAXPLY - 10) depth++;
+    if (depth <= 0) return this.quiesce(alpha, beta, ply, 0);
+    if (ply >= MAXPLY) return evaluate(pos, this.ev);
+    var idx = pos.hl & TT_MASK, ttMove = 0;
+    if (ttF[idx] && ttL[idx] === pos.hl && ttH[idx] === pos.hh) {
+      ttMove = ttM[idx];
+      if (ply && !pv && ttD[idx] >= depth) {
+        var ts = ttS[idx]; if (ts > MATE - 1000) ts -= ply; else if (ts < -MATE + 1000) ts += ply;
+        var f = ttF[idx];
+        if (f === EXACT || (f === LOWER && ts >= beta) || (f === UPPER && ts <= alpha)) return ts;
+      }
+    }
+    var ev = inCheck ? -INF : evaluate(pos, this.ev);
+    if (!inCheck && !pv && ply) {
+      if (this.adv) {
+        if (depth <= 3 && ev - 140 * depth >= beta && Math.abs(beta) < MATE - 1000) return ev;
+        if (depth <= 2 && ev + 320 * depth < alpha) { var qv = this.quiesce(alpha, beta, ply, 0); if (qv < alpha) return qv; }
+      }
+      if (nullOk && depth >= 3 && ev >= beta) {
+        var Rr = 3 + (depth / 6 | 0);
+        pos.makeNull();
+        var nv = -this.negamax(depth - 1 - Rr, -beta, -beta + 1, ply + 1, false, 0);
+        pos.unmake();
+        if (nv >= beta && nv < MATE - 1000) return beta;
+      }
+    }
+    // internal iterative deepening when there is no hash move
+    if (!ttMove && depth >= 5 && pv) { this.negamax(depth - 3, alpha, beta, ply, false, prev); if (ttL[idx] === pos.hl && ttH[idx] === pos.hh) ttMove = ttM[idx]; }
+    var list = this.lists[ply], sc = this.scores[ply];
+    var cnt = pos.gen(list, 1);
+    this.order(list, sc, cnt, ttMove, ply, prev);
+    var best = -INF, bestMove = 0, legal = 0, origAlpha = alpha, searched = 0;
+    var k1 = this.killers[ply * 2], k2 = this.killers[ply * 2 + 1];
+    var drops = 0;
+    for (var i = 0; i < cnt; i++) {
+      var m = pick(list, sc, cnt, i), cap = mCap(m), quiet = !cap && !mPromo(m), dt = mDrop(m);
+      if (dt && this.dropLimit && ++drops > this.dropLimit && legal) continue;
+      var pc = dt ? (dt | (pos.side << 4)) : pos.b[mFrom(m)];
+      pos.make(m);
+      if (!pos.wasLegal(m)) { pos.unmake(); continue; }
+      legal++;
+      var gives = pos.inCheck();
+      if (this.adv && !pv && !inCheck && quiet && !gives && best > -MATE + 1000 && m !== k1 && m !== k2) {
+        if (depth <= 4 && legal > 5 + depth * depth * 3) { pos.unmake(); continue; }
+        if (depth <= 2 && ev + 120 + 160 * depth <= alpha) { pos.unmake(); continue; }
+      }
+      var v, red = 0;
+      if (depth >= 3 && legal > 3 && quiet && !inCheck && !gives && m !== k1 && m !== k2) {
+        red = this.adv ? LMR[Math.min(depth, 63)][Math.min(legal, 127)] : 1;
+        if (!pv && this.adv) red++;
+        if (sc[i] > 4000) red--;
+        red = Math.max(0, Math.min(red, depth - 2));
+      }
+      if (searched === 0) v = -this.negamax(depth - 1, -beta, -alpha, ply + 1, true, m);
+      else {
+        v = -this.negamax(depth - 1 - red, -alpha - 1, -alpha, ply + 1, true, m);
+        if (v > alpha && red) v = -this.negamax(depth - 1, -alpha - 1, -alpha, ply + 1, true, m);
+        if (v > alpha && v < beta) v = -this.negamax(depth - 1, -beta, -alpha, ply + 1, true, m);
+      }
+      searched++;
+      pos.unmake();
+      if (v > best) {
+        best = v; bestMove = m;
+        if (ply === 0) { this.rootBest = m; this.rootScore = v; }
+        if (v > alpha) {
+          alpha = v;
+          if (v >= beta) {
+            if (quiet) {
+              if (k1 !== m) { this.killers[ply * 2 + 1] = k1; this.killers[ply * 2] = m; }
+              var hi = (pc & 31) * NSQ + mTo(m); this.hist[hi] += depth * depth; if (this.hist[hi] > 3e5) for (var h = 0; h < this.hist.length; h++) this.hist[h] >>= 1;
+              if (prev) this.counter[(pos.b[mTo(prev)] & 31) * NSQ + mTo(prev)] = m;
+            }
+            break;
+          }
+        }
+      }
+    }
+    if (!legal) return -MATE + ply;
+    if (best === -INF) return alpha;
+    var ss = best; if (ss > MATE - 1000) ss += ply; else if (ss < -MATE + 1000) ss -= ply;
+    ttL[idx] = pos.hl; ttH[idx] = pos.hh; ttM[idx] = bestMove; ttS[idx] = ss; ttD[idx] = depth;
+    ttF[idx] = best >= beta ? LOWER : best > origAlpha ? EXACT : UPPER;
+    return best;
+  };
+
+  // scores for every root move (used by the weaker, noisier levels)
+  function rootScores(pos, opt, timeCap) {
+    var s = new Searcher(pos, { eval: opt.eval, q: opt.q, time: timeCap || 4000, dropLimit: opt.dropLimit });
+    var ms = pos.legalMoves(false), out = [];
+    for (var i = 0; i < ms.length; i++) {
+      pos.make(ms[i]);
+      var v;
+      try { v = opt.depth <= 1 ? -s.quiesce(-INF, INF, 1, 0) : -s.negamax(opt.depth - 1, -INF, INF, 1, false, ms[i]); }
+      catch (e) { if (e !== STOP) throw e; pos.unmake(); break; }
+      pos.unmake();
+      out.push({ m: ms[i], s: v });
+    }
+    if (!out.length) out.push({ m: ms[0], s: 0 });
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out;
+  }
+  function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  // ---------- Opening book (USI lines from standard joseki) ----------
+  var BOOK = [
+    // Yagura
+    '7g7f 8c8d 7i6h 3c3d 6g6f 7a6b 5g5f 5c5d 3i4h 3a4b 4i5h 4a3b 6i7h 5a4a 5i6i 6a5b 6h7g 4b3c 8h7i 2b3a',
+    '7g7f 8c8d 6g6f 3c3d 7i6h 7a6b 5g5f 5c5d 3i4h 3a4b 4i5h 4a3b 6i7h 5a4a 5i6i 6a5b 6h7g 4b3c 8h7i 2b3a',
+    // Double Wing Attack (Aigakari)
+    '2g2f 8c8d 2f2e 8d8e 6i7h 4a3b 2e2d 2c2d 2h2d P*2c 2d2f 8e8f 8g8f 8b8f P*8g 8f8b',
+    '2g2f 8c8d 2f2e 8d8e 6i7h 4a3b 3i3h 7a7b 9g9f 9c9d 1g1f 1c1d',
+    // Bishop exchange (Kakugawari)
+    '7g7f 8c8d 2g2f 3c3d 8h2b+ 3a2b 7i8h 2b3c 3i3h 7a6b 4g4f 6c6d 3h4g 6b6c',
+    '7g7f 3c3d 2g2f 4a3b 2f2e 2b8h+ 7i8h 3a2b 3i3h 7a6b 4g4f 6c6d 3h4g 6b6c',
+    '7g7f 8c8d 7i6h 3c3d 6h7g 7a6b 2g2f 4a3b 3i4h 2b7g+ 8h7g 3a2b',
+    // Side Pawn Capture (Yokofudori)
+    '7g7f 3c3d 2g2f 8c8d 2f2e 8d8e 6i7h 4a3b 2e2d 2c2d 2h2d 8e8f 8g8f 8b8f 2d3d 2b8h+ 7i8h 3a2b',
+    // Static Rook vs Fourth File Rook (Shikenbisha)
+    '7g7f 3c3d 2g2f 4c4d 2f2e 2b3c 3i4h 8b4b 5i6h 5a6b 6h7h 6b7b 5g5f 3a3b 9g9f 9c9d',
+    '7g7f 3c3d 2g2f 4c4d 2f2e 2b3c 3i4h 8b4b 5i6h 3a3b 6h7h 5a6b 5g5f 6b7b 9g9f 9c9d',
+    // Gote Central Rook (Nakabisha)
+    '7g7f 3c3d 2g2f 5c5d 2f2e 8b5b 5i6h 5a6b 6h7h 6b7b 3i4h 7b8b 5g5f 7a7b 4i5h 3a4b',
+    // Gote Third File Rook (Sangenbisha)
+    '7g7f 3c3d 2g2f 4c4d 3i4h 8b3b 5i6h 5a6b 6h7h 6b7b 5g5f 7b8b 2f2e 2b3c 9g9f 7a7b',
+    // Sente Fourth File Rook with Mino castle
+    '7g7f 8c8d 6g6f 3c3d 2h6h 7a6b 5i4h 5a4b 4h3h 4b3b 3h2h 6a5b 3i3h 5c5d 1g1f 1c1d 4i5h 3a4b',
+    '7g7f 3c3d 6g6f 8c8d 2h6h 7a6b 5i4h 5a4b 4h3h 4b3b 3h2h 6a5b 3i3h 5c5d 4i5h 3a4b 1g1f 1c1d',
+    // Sente Central Rook (Gokigen Nakabisha)
+    '7g7f 8c8d 5g5f 8d8e 8h7g 3c3d 2h5h 4a3b 5i4h 7a6b 4h3h 5a4b 3h2h 6a5b 3i3h 7c7d',
+    '7g7f 3c3d 5g5f 8c8d 2h5h 8d8e 8h7g 4a3b 5i4h 7a6b 4h3h 5a4b 3h2h 6a5b 3i3h',
+    // Ishida style Third File Rook
+    '7g7f 3c3d 7f7e 8c8d 2h7h 8d8e 8h7g 7a6b 5i4h 5a4b 4h3h 4b3b 3h2h 6a5b 3i3h',
+    // Ureshino / quick climbing silver ideas
+    '2g2f 8c8d 7g7f 8d8e 8h7g 3c3d 7i8h 4a3b 3i4h 7a7b 4g4f 5a4b 4h4g 6a5b 4g5f',
+    '7g7f 8c8d 2g2f 8d8e 8h7g 3c3d 7i8h 2b7g+ 8h7g 3a2b 3i3h 7a7b 3h2g 6c6d'
+  ].map(function (l) { return l.split(' '); });
+  function bookMove(played) {
+    var cands = [];
+    for (var i = 0; i < BOOK.length; i++) {
+      var line = BOOK[i]; if (line.length <= played.length) continue;
+      var ok = true; for (var j = 0; j < played.length; j++) if (line[j] !== played[j]) { ok = false; break; }
+      if (ok) cands.push(line[played.length]);
+    }
+    return cands.length ? cands[Math.floor(Math.random() * cands.length)] : null;
+  }
+
+  // ---------- Levels ----------
+  // d depth, t time ms, ev evaluation, q quiescence, noise (score sd), bl chance of a deliberately weaker move,
+  // dl drops considered per node (0 = all), adv advanced pruning, book opening book
+  var LEVELS = [
+    { name: 'Wandering Pawn', tier: 'Beginner', random: true, about: 'Plays random legal moves and loves taking pieces.' },
+    { name: 'First Drops', tier: 'Beginner', d: 1, ev: 'mat', q: false, noise: 260, bl: 0.4, dl: 6, about: 'Counts pieces one move ahead and misses most threats.' },
+    { name: 'Tea House', tier: 'Beginner', d: 1, ev: 'mat', q: true, noise: 200, bl: 0.3, dl: 8, about: 'Sees simple captures but still leaves pieces hanging.' },
+    { name: 'Paper Fan', tier: 'Beginner', d: 1, ev: 'pst', q: true, noise: 160, bl: 0.25, dl: 10, about: 'Starts to guard its king. Often forgets about drops.' },
+    { name: 'Fifteen Kyu', tier: 'Beginner', d: 2, ev: 'mat', q: true, noise: 140, bl: 0.2, dl: 8, about: 'Looks two moves ahead, but only at material.' },
+    { name: 'Park Bench', tier: 'Novice', d: 2, ev: 'pst', q: false, noise: 120, bl: 0.16, dl: 10, about: 'Builds a simple castle and sometimes sees your threats.' },
+    { name: 'Ten Kyu', tier: 'Novice', d: 2, ev: 'pst', q: true, noise: 95, bl: 0.13, dl: 12, about: 'Spots one-move tactics and protects its pieces.' },
+    { name: 'Shogi Salon', tier: 'Novice', d: 2, ev: 'pst', q: true, noise: 75, bl: 0.1, dl: 14, about: 'Rarely hangs a piece. Drops are still a weak spot.' },
+    { name: 'Eight Kyu', tier: 'Novice', d: 3, ev: 'pst', q: true, noise: 65, bl: 0.08, dl: 12, about: 'Thinks three moves deep and plays by simple principles.' },
+    { name: 'School Club', tier: 'Novice', d: 3, ev: 'pst', q: true, noise: 55, bl: 0.06, dl: 16, book: true, about: 'Knows a few openings and punishes obvious blunders.' },
+    { name: 'Six Kyu', tier: 'Club', d: 3, ev: 'full', q: true, noise: 45, bl: 0.05, dl: 16, book: true, about: 'Understands king safety and the value of pieces in hand.' },
+    { name: 'Club Regular', tier: 'Club', d: 3, ev: 'full', q: true, noise: 35, bl: 0.04, dl: 20, book: true, about: 'Solid and patient. Likes a sturdy castle.' },
+    { name: 'Castle Builder', tier: 'Club', d: 3, ev: 'full', q: true, noise: 25, bl: 0.03, dl: 24, book: true, about: 'Punishes loose pieces and a bare king.' },
+    { name: 'Three Kyu', tier: 'Club', d: 4, ev: 'full', q: true, noise: 20, bl: 0.02, dl: 24, book: true, about: 'Four moves deep. Finds forks with knight and silver drops.' },
+    { name: 'Club Captain', tier: 'Club', d: 4, ev: 'full', q: true, noise: 14, bl: 0.015, dl: 30, book: true, about: 'Rarely slips in simple positions.' },
+    { name: 'One Kyu', tier: 'Amateur dan', d: 4, ev: 'full', q: true, noise: 9, bl: 0.01, book: true, about: 'Sharp at short combinations, a small mistake now and then.' },
+    { name: 'Shodan', tier: 'Amateur dan', d: 5, t: 500, ev: 'full', q: true, book: true, about: 'Full search with no deliberate mistakes.' },
+    { name: 'Nidan', tier: 'Amateur dan', d: 6, t: 700, ev: 'full', q: true, book: true, about: 'Times its attack against your castle.' },
+    { name: 'Sandan', tier: 'Amateur dan', d: 7, t: 900, ev: 'full', q: true, adv: true, book: true, about: 'Prunes bad lines so it can look further.' },
+    { name: 'Yondan', tier: 'Amateur dan', d: 8, t: 1100, ev: 'full', q: true, adv: true, book: true, about: 'Steady, accurate and hard to trick.' },
+    { name: 'Godan', tier: 'Expert', d: 9, t: 1300, ev: 'full', q: true, adv: true, book: true, about: 'Calculates mating attacks against your king.' },
+    { name: 'Prefectural Champion', tier: 'Expert', d: 10, t: 1600, ev: 'full', q: true, adv: true, book: true, about: 'Squeezes small advantages over many moves.' },
+    { name: 'Endgame Expert', tier: 'Expert', d: 11, t: 1900, ev: 'full', q: true, adv: true, book: true, about: 'Counts the race to mate with care.' },
+    { name: 'Attacking Expert', tier: 'Expert', d: 12, t: 2300, ev: 'full', q: true, adv: true, book: true, about: 'Throws pieces at the king when the position allows.' },
+    { name: 'Rokudan', tier: 'Expert', d: 13, t: 2700, ev: 'full', q: true, adv: true, book: true, about: 'Deep, careful calculation.' },
+    { name: 'Shoreikai Student', tier: 'Master', d: 15, t: 3000, ev: 'full', q: true, adv: true, book: true, about: 'Sees combinations most club players miss.' },
+    { name: 'Shoreikai Sandan', tier: 'Master', d: 17, t: 3600, ev: 'full', q: true, adv: true, book: true, about: 'Mistakes get punished quickly.' },
+    { name: 'Young Professional', tier: 'Master', d: 19, t: 4200, ev: 'full', q: true, adv: true, book: true, about: 'Thinks longer and sees further.' },
+    { name: 'Joseki Scholar', tier: 'Master', d: 21, t: 5000, ev: 'full', q: true, adv: true, book: true, about: 'Opening book and long calculation.' },
+    { name: 'Senior Professional', tier: 'Master', d: 24, t: 6000, ev: 'full', q: true, adv: true, book: true, about: 'Very little gets past it.' },
+    { name: 'Kudan', tier: 'Title holder', d: 64, t: 7500, ev: 'full', q: true, adv: true, book: true, about: 'Thinks up to 7.5 seconds a move.' },
+    { name: 'Title Challenger', tier: 'Title holder', d: 64, t: 9000, ev: 'full', q: true, adv: true, book: true, about: 'Thinks up to 9 seconds a move.' },
+    { name: 'Ryuo', tier: 'Title holder', d: 64, t: 11000, ev: 'full', q: true, adv: true, book: true, about: 'Thinks up to 11 seconds a move.' },
+    { name: 'Eternal Meijin', tier: 'Title holder', d: 64, t: 13000, ev: 'full', q: true, adv: true, book: true, about: 'Thinks up to 13 seconds a move.' },
+    { name: 'Final Boss', tier: 'Title holder', d: 64, t: 16000, ev: 'full', q: true, adv: true, book: true, about: 'Everything it has: up to 16 seconds a move.' }
+  ];
+
+  // Choose a move. moves: USI list from the start position (startSfen optional).
+  function think(startSfen, moves, levelIdx, extra) {
+    var Lv = LEVELS[levelIdx], pos = new Shogi(startSfen || START);
+    for (var i = 0; i < moves.length; i++) { var m0 = pos.findUsi(moves[i]); if (!m0) break; pos.make(m0); }
+    var legal = pos.legalMoves(false);
+    if (!legal.length) legal = pos.legalMoves();
+    if (!legal.length) return null;
+    var res = { move: null, score: 0, depth: 0, nodes: 0, book: false };
+    if (Lv.random) {
+      var caps = legal.filter(function (m) { return mCap(m); });
+      var pickFrom = caps.length && Math.random() < 0.5 ? caps : legal;
+      res.move = pos.usi(pickFrom[Math.floor(Math.random() * pickFrom.length)]);
+      return res;
+    }
+    if (Lv.book && !startSfen && !(extra && extra.noBook)) {
+      var bm = bookMove(moves);
+      if (bm && pos.findUsi(bm)) { res.move = bm; res.book = true; return res; }
+    }
+    if (legal.length === 1) { res.move = pos.usi(legal[0]); return res; }
+    if (Lv.noise || Lv.bl) {
+      var sc = rootScores(pos, { depth: Lv.d, eval: Lv.ev, q: Lv.q, dropLimit: Lv.dl }, (extra && extra.time) || 5000);
+      if (sc[0].s >= MATE - 4 && levelIdx >= 2) { res.move = pos.usi(sc[0].m); res.score = sc[0].s; return res; }
+      var noisy = sc.map(function (x) { return { m: x.m, s: x.s + gauss() * (Lv.noise || 0) }; });
+      noisy.sort(function (a, b) { return b.s - a.s; });
+      var choice = noisy[0];
+      if (Math.random() < (Lv.bl || 0) && noisy.length > 2) choice = noisy[1 + Math.floor(Math.random() * Math.min(4, noisy.length - 1))];
+      res.move = pos.usi(choice.m);
+      res.score = sc.filter(function (x) { return x.m === choice.m; })[0].s;
+      res.depth = Lv.d;
+      return res;
+    }
+    var time = (extra && extra.time) || Lv.t || 1000;
+    var s = new Searcher(pos, { eval: Lv.ev, q: Lv.q, time: time, contempt: 20, adv: extra && extra.adv !== undefined ? extra.adv : Lv.adv });
+    var best = legal[0], bestScore = 0, depthDone = 0, t0 = Date.now(), prev = 0;
+    for (var d = 1; d <= Lv.d; d++) {
+      s.rootBest = 0;
+      try {
+        var v;
+        if (Lv.adv && d >= 5 && Math.abs(prev) < MATE - 1000) {
+          var w = 40, a = prev - w, bta = prev + w;
+          while (true) {
+            s.rootBest = 0;
+            v = s.negamax(d, a, bta, 0, false, 0);
+            if (v <= a) { a = Math.max(-INF, a - w * 3); w *= 3; }
+            else if (v >= bta) { if (s.rootBest) best = s.rootBest; bta = Math.min(INF, bta + w * 3); w *= 3; }
+            else break;
+            if (w > 1200) { a = -INF; bta = INF; }
+          }
+        } else v = s.negamax(d, -INF, INF, 0, false, 0);
+        if (s.rootBest) { best = s.rootBest; bestScore = v; depthDone = d; prev = v; }
+      } catch (e) {
+        if (e !== STOP) throw e;
+        if (s.rootBest && d > 1) { best = s.rootBest; bestScore = s.rootScore; }
+        break;
+      }
+      if (Math.abs(bestScore) > MATE - 1000 && d >= 3) break;
+      if (Date.now() - t0 > time * 0.5) break;
+    }
+    res.move = pos.usi(best); res.score = bestScore; res.depth = depthDone; res.nodes = s.nodes; res.seldepth = s.seldepth;
+    return res;
+  }
+  // Sente-relative score helper
+  function senteScore(sfen, score) { return / w /.test(sfen) ? -score : score; }
+
+  return {
+    Shogi: Shogi, LEVELS: LEVELS, think: think, evaluate: evaluate, sqName: sqName, sqParse: sqParse, sqOf: sqOf, fileOf: fileOf, rankOf: rankOf,
+    mFrom: mFrom, mTo: mTo, mPromo: mPromo, mDrop: mDrop, mCap: mCap, MATE: MATE, START: START, senteScore: senteScore, BOOK: BOOK,
+    inZone: inZone, mustPromote: mustPromote, ttClear: ttClear, JP_PIECE: JP_PIECE, EN_PIECE: EN_PIECE, LETTERS: LETTERS
+  };
+})();
+
+if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof self.postMessage === 'function' && typeof module === 'undefined') {
+  self.onmessage = function (e) {
+    var d = e.data;
+    try {
+      var r = ENGINE.think(d.sfen || null, d.moves || [], d.level, d.extra);
+      self.postMessage({ id: d.id, ok: true, result: r });
+    } catch (err) { self.postMessage({ id: d.id, ok: false, error: String(err && err.message || err) }); }
+  };
+}
+if (typeof module !== 'undefined') module.exports = ENGINE;
+
+</script>
+<script>
+// sfen after a USI line from the starting position
+function line(moves) { const p = new ENGINE.Shogi(); moves.split(' ').forEach(u => { const m = p.findUsi(u); if (!m) throw new Error('lesson line: ' + u); p.make(m); }); return p.sfen(); }
+var LESSONS = [
+  // ---------------- Beginner: how the pieces move ----------------
+  { tier: 'Beginner', title: 'The board', jp: '将棋盤', type: 'info', sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1', marks: ['5i', '5a'],
+    text: 'Shogi is played on 9 × 9 squares. Files are numbered <b>1 to 9 from right to left</b> as Sente sees the board, and ranks run <b>a to i</b> (一 to 九) from top to bottom. Each player starts with 20 pieces. <b>Sente</b> ☗ (“first mover”, also called Black) always moves first; <b>Gote</b> ☖ is the second player. Both sides use the same pieces: a piece belongs to the player it points away from. The <b>Pieces</b> button at the top shows every piece and how it moves.' },
+  { tier: 'Beginner', title: 'The pawn', jp: '歩兵 fuhyō', type: 'move', sfen: '4k4/9/9/9/9/4p4/4P4/9/4K4 b - 1', accept: ['5g5f'], marks: ['5f'],
+    text: 'The pawn moves <b>one square straight forward</b> and captures the same way. Unlike chess, it never moves diagonally and never moves two squares.', task: 'Capture Gote’s pawn.', hint: 'Your pawn on 5g captures straight ahead on 5f.',
+    done: 'Captured pieces are not out of the game in shogi. You will see why soon.' },
+  { tier: 'Beginner', title: 'The lance', jp: '香車 kyōsha', type: 'move', sfen: '4k4/9/9/8r/9/9/9/9/4K3L b - 1', accept: ['1i1d'],
+    text: 'The lance moves <b>any number of squares straight forward</b>. It can never move sideways or back.', task: 'Win the rook with your lance.', hint: 'The 1st file is open from 1i all the way to 1d.',
+    done: 'A lance aimed at a target on an open file is a sharp weapon.' },
+  { tier: 'Beginner', title: 'The knight', jp: '桂馬 keima', type: 'move', sfen: '4k4/9/9/9/9/9/3g5/9/2N1K4 b - 1', accept: ['7i6g'], marks: ['6g', '8g'],
+    text: 'The knight jumps <b>two squares forward and one to the side</b>, so it only ever reaches two squares. It is the only piece that jumps over others, and it can only move forward.', task: 'Use the knight to capture the gold.', hint: 'From 7i the knight can land on 8g or 6g.',
+    done: 'Knights cannot retreat, so a knight that jumps too far can get stuck.' },
+  { tier: 'Beginner', title: 'The silver general', jp: '銀将 ginshō', type: 'move', sfen: '4k4/9/9/9/4S4/5p3/9/9/4K4 b - 1', accept: ['5e4f'],
+    text: 'The silver moves <b>one square forward, or one square diagonally</b> in any of the four diagonal directions. It cannot move sideways or straight back.', task: 'Capture the pawn behind your silver.', hint: 'Silvers can step diagonally backward.',
+    done: 'Silvers attack well and can retreat diagonally, which makes them flexible.' },
+  { tier: 'Beginner', title: 'The gold general', jp: '金将 kinshō', type: 'move', sfen: '4k4/9/9/9/4Gp3/9/9/9/4K4 b - 1', accept: ['5e4e'],
+    text: 'The gold moves <b>one square in any direction except diagonally backward</b>. That is six squares. Golds are the king’s best defenders.', task: 'Capture the pawn beside your gold.', hint: 'Golds move sideways, silvers do not.',
+    done: 'Remember the difference: the silver goes diagonally back, the gold goes sideways and straight back.' },
+  { tier: 'Beginner', title: 'The bishop', jp: '角行 kakugyō', type: 'move', sfen: '4k4/9/9/5r3/9/9/9/1B7/4K4 b - 1', accept: ['8h4d'],
+    text: 'The bishop moves <b>any number of squares diagonally</b>, like a chess bishop.', task: 'Win the rook with your bishop.', hint: 'Follow the diagonal 8h, 7g, 6f, 5e, 4d.',
+    done: 'Bishops are long-range pieces. Watch their diagonals across the whole board.' },
+  { tier: 'Beginner', title: 'The rook', jp: '飛車 hisha', type: 'move', sfen: '4k4/9/9/7l1/9/9/9/7R1/4K4 b - 1', accept: ['2h2d'],
+    text: 'The rook moves <b>any number of squares along a file or rank</b>, like a chess rook. It is the most powerful unpromoted piece.', task: 'Capture the lance.', hint: 'The 2nd file is open.',
+    done: 'Value guide: pawn 1, lance 3, knight 4, silver 5, gold 6, bishop 8, rook 10.' },
+  { tier: 'Beginner', title: 'The king', jp: '玉将・王将', type: 'move', sfen: '4k4/9/9/9/9/9/9/4g4/4K4 b - 1', accept: ['5i5h'],
+    text: 'The king moves <b>one square in any direction</b> and may never move to a square that is attacked. Sente’s king is written 玉, Gote’s is 王. Here Gote’s gold gives check (ōte).', task: 'Get out of check.', hint: 'Every square around your king is covered by the gold, but nothing protects the gold itself.',
+    done: 'The king can capture any piece that nothing defends.' },
+
+  // ---------------- Novice: promotion, drops and the rules ----------------
+  { tier: 'Novice', title: 'Promotion', jp: '成り nari', type: 'move', sfen: '4k4/9/9/4P4/9/9/9/9/4K4 b - 1', accept: ['5d5c+'], marks: ['9c', '8c', '7c', '6c', '5c', '4c', '3c', '2c', '1c'],
+    text: 'The far three ranks are the <b>promotion zone</b>. A piece that moves into, inside, or out of the zone may <b>promote</b>: turn it over to reveal its red side. A promoted pawn is a <b>tokin</b> と and moves like a gold. Promotion is your choice.', task: 'Move the pawn into the zone and promote it.', hint: 'Push to 5c and choose Promote.',
+    done: 'A tokin is as strong as a gold, yet losing it costs your opponent only a pawn.' },
+  { tier: 'Novice', title: 'Promoted pieces', jp: '成駒', type: 'info', sfen: '4k4/9/9/9/2+B3+R2/9/9/9/4K4 b - 1', marks: ['7e', '3e'],
+    text: 'A promoted <b>rook</b> becomes a <b>dragon</b> 龍: a rook that can also step one square diagonally. A promoted <b>bishop</b> becomes a <b>horse</b> 馬: a bishop that can also step one square straight. Promoted <b>silver, knight, lance and pawn</b> all move like a gold. Golds and kings never promote.' },
+  { tier: 'Novice', title: 'Pieces that must promote', jp: '行き所のない駒', type: 'move', sfen: '4k3n/9/9/9/8L/9/9/9/4K4 b - 1', accept: ['1e1a+'],
+    text: 'A piece must promote if it could never move again otherwise: a pawn or lance on the last rank, or a knight on either of the last two ranks.', task: 'Capture the knight in the corner with your lance.', hint: 'Go all the way up the 1st file. The lance promotes automatically.',
+    done: 'The lance had no choice. On the last rank it could never move again unless it promoted.' },
+  { tier: 'Novice', title: 'Captured pieces change sides', jp: '持ち駒 mochigoma', type: 'move', sfen: '4k4/9/9/9/9/3b5/4S4/9/4K4 b - 1', accept: ['5g6f'],
+    text: 'This is what makes shogi special. When you capture a piece it goes into <b>your hand</b>, shown on your piece stand, and becomes yours to use. A promoted piece goes back to its plain side when captured.', task: 'Capture the bishop with your silver.', hint: 'Silvers move diagonally forward.',
+    done: 'The bishop is now on your piece stand, ready to be dropped.' },
+  { tier: 'Novice', title: 'Drops', jp: '打つ utsu', type: 'check', sfen: '4k4/9/9/9/9/9/9/9/4K4 b R 1',
+    text: 'Instead of moving, you can <b>drop</b> a piece from your hand onto <b>any empty square</b>. Dropping is a whole move. Pieces are always dropped unpromoted, even into the promotion zone. Click the rook on your stand, then a square, or drag it.', task: 'Drop your rook to give check.', hint: 'Drop the rook on the 5th file or the top rank, with nothing between it and the king.',
+    done: 'Drops let you put a piece exactly where it hurts. Defending against them is the art of shogi.' },
+  { tier: 'Novice', title: 'Two pawns on a file', jp: '二歩 nifu', type: 'move', sfen: '4k4/9/9/9/9/9/5PP2/9/4K3r b P 1', accept: ['P*2i'], marks: ['4g', '3g'],
+    text: 'You may not drop a pawn on a file that already has one of <b>your own unpromoted pawns</b>. This is called <b>nifu</b>. A tokin does not count.', task: 'Gote’s rook gives check. Block it with a pawn drop.', hint: 'Files 4 and 3 already have your pawns. Only one square on the rank is allowed.',
+    done: 'Keep a file free of your pawns and you keep the option of a pawn drop there.' },
+  { tier: 'Novice', title: 'No pawn-drop mate', jp: '打ち歩詰め', type: 'info', sfen: '7nk/7s1/7G1/9/9/9/9/9/K8 b P 1', marks: ['1b', '2c'],
+    text: 'Two more drop rules. You cannot drop a piece where it could never move (a pawn or lance on the last rank, a knight on the last two). And you may <b>not checkmate by dropping a pawn</b>. Here P*1b would be mate, since the gold on 2c protects the pawn, so it is illegal. Checking with a pawn drop is fine, and so is mating by <b>moving</b> a pawn.' },
+  { tier: 'Novice', title: 'Check', jp: '王手 ōte', type: 'check', sfen: '4k4/9/9/9/9/9/9/9/R3K4 b - 1',
+    text: 'Attacking the enemy king is <b>check</b>, ōte. Your opponent must escape at once by moving the king, capturing the attacker, or blocking. Blocking with a drop counts.', task: 'Give check with your rook.', hint: 'Your rook can travel up the 9th file.',
+    done: 'Check! In shogi it is polite, though not required, to say “ōte”.' },
+  { tier: 'Novice', title: 'Checkmate', jp: '詰み tsumi', type: 'mate', sfen: '4k4/9/4P4/9/9/9/9/9/4K4 b G 1',
+    text: '<b>Checkmate</b> ends the game: the king is in check and cannot escape. In shogi, a player with <b>no legal move</b> also loses, so there is no stalemate draw. Gold drops are the most common way to mate.', task: 'Checkmate in one.', hint: 'Drop the gold right in front of the king, where your pawn protects it.',
+    done: 'This is atama-kin, the “head gold” mate. It is the first mate every player learns.' },
+  { tier: 'Novice', title: 'Repetition', jp: '千日手 sennichite', type: 'info', sfen: 'k8/9/9/9/9/9/9/9/1R2K4 b - 1', marks: ['8i', '9i'],
+    text: 'If the same position, with the same pieces in hand and the same player to move, appears <b>four times</b>, the game is a draw (sennichite). One exception: if one player gave <b>check on every move</b> of the repetition, that player <b>loses</b>. Here, Sente cannot win by checking forever with the rook.' },
+  { tier: 'Novice', title: 'Entering king', jp: '入玉 nyūgyoku', type: 'info', sfen: '+P+P+P+P1+P+P+P1/1+R2K2+B1/2G3S2/9/9/9/2s3g2/1+r2k2+b1/+p+p+p+p1+p+p+p1 b 2G2N2L4P 1', marks: ['5b', '5h'],
+    text: 'When both kings escape into the enemy camp they are almost impossible to mate. Then the <b>27-point rule</b> decides: a player whose king is in the enemy camp, with at least 10 other pieces there, may <b>declare a win</b> with 28 points as Sente or 27 as Gote. Rooks and bishops (and their promotions) count 5, every other piece 1, including pieces in hand. Sente here has 29 points and could declare. In Play mode a <b>Declare win</b> button appears when you qualify.' },
+
+  // ---------------- Club: openings and castles ----------------
+  { tier: 'Club', title: 'Open the bishop or push the rook pawn', jp: '初手', type: 'move', sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1', accept: ['7g7f', '2g2f'], marks: ['7f', '2f'],
+    text: 'Almost every professional game starts with one of two moves. <b>7g-7f</b> opens the bishop’s diagonal. <b>2g-2f</b> starts pushing the pawn in front of the rook, aiming at Gote’s camp.', task: 'Play one of the two main first moves.', hint: 'Push the pawn in front of your bishop, or the one in front of your rook.',
+    done: 'Good. Most openings grow from these two moves.' },
+  { tier: 'Club', title: 'Static Rook and Ranging Rook', jp: '居飛車・振り飛車', type: 'info', sfen: line('7g7f 3c3d 2g2f 4c4d 2f2e 2b3c 3i4h 8b4b 5i6h 5a6b 6h7h 6b7b'), marks: ['4b', '2h'],
+    text: 'Openings fall into two families. In <b>Static Rook</b> (ibisha) the rook stays on its starting file and attacks there, as Sente does here. In <b>Ranging Rook</b> (furibisha) the rook moves across to the other side, as Gote did by putting the rook on the 4th file (Shikenbisha). The king then castles on the side the rook left.' },
+  { tier: 'Club', title: 'The Yagura castle', jp: '矢倉囲い', type: 'info', sfen: 'ln5nl/1rs2bgk1/pp1p1gspp/2p1ppp2/9/2PPP1P2/PPSG1P1PP/1KGB2SR1/LN5NL b - 1', marks: ['8h', '7h', '6g', '7g'],
+    text: 'Castles matter even more in shogi than in chess, because drops can strike anywhere. <b>Yagura</b> (“fortress tower”) puts the king on 8h behind golds on 7h and 6g and a silver on 7g. It is very solid from the front and is a classic of Static Rook against Static Rook.' },
+  { tier: 'Club', title: 'The Mino castle', jp: '美濃囲い', type: 'info', sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2PP5/PP2PPPPP/1BSRG1SK1/LN3G1NL b - 1', marks: ['2h', '3h', '4i', '5h'],
+    text: 'The <b>Mino</b> castle is the home of Ranging Rook players. With the rook moved to the left, the king slides right to 2h, guarded by a silver on 3h and golds on 4i and 5h. It is quick to build and strong against attacks from the side.' },
+  { tier: 'Club', title: 'The Anaguma castle', jp: '穴熊囲い', type: 'info', sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/2PP5/PPB1PPPPP/LSG2S1R1/KNG4NL b - 1', marks: ['9i', '8h', '7i', '7h'],
+    text: '<b>Anaguma</b> (“bear in the hole”) tucks the king into the corner on 9i behind its own lance, silver and golds. It takes many moves to build, but the king is so far away that it is rarely in check. That lets an Anaguma player attack all-out.' },
+  { tier: 'Club', title: 'The bishop exchange', jp: '角換わり kakugawari', type: 'move', sfen: 'lnsgkgsnl/1r5b1/pppppp1pp/6p2/9/2P6/PP1PPPPPP/1B5R1/LNSGKGSNL b - 3', accept: ['8h2b+', '8h2b'], marks: ['2b', '8h'],
+    text: 'Both players have opened their bishop diagonals, so the bishops face each other. Trading them is a whole opening family. After the trade each player holds a bishop in hand, and both must guard against bishop drops.', task: 'Trade bishops.', hint: 'Take Gote’s bishop on 2b. Promote or not, Gote will recapture.',
+    done: 'Bishops in hand change everything: watch for drops that fork two pieces.' },
+
+  // ---------------- Intermediate: tactics ----------------
+  { tier: 'Intermediate', title: 'The knight fork', jp: '両取り ryōdori', type: 'move', sfen: '4k4/3r1g3/9/9/9/9/9/9/4K4 b N 1', accept: ['N*5d'],
+    text: 'A <b>fork</b> attacks two pieces at once. A knight drop is the classic fork in shogi, and since the knight jumps, it cannot be blocked.', task: 'Drop the knight to attack the rook and the gold together.', hint: 'Which square is a knight’s jump below both 6b and 4b?',
+    done: 'Gote can save only one of them. Shogi players call this “keima no fundoshi”, the knight’s loincloth.' },
+  { tier: 'Intermediate', title: 'Check and win the rook', jp: '王手飛車取り', type: 'move', sfen: 'r7k/9/9/9/9/9/9/9/4K4 b B 1', accept: ['B*5e'], marks: ['9a', '1a'],
+    text: 'A fork with check is the strongest kind: the king must move, and the other piece falls. Winning the rook this way has its own name, <b>ōte-bisha</b>.', task: 'Drop the bishop to check the king and attack the rook.', hint: 'Find the one square on both long diagonals, through 1a and through 9a.',
+    done: 'The king steps aside and the bishop takes the rook.' },
+  { tier: 'Intermediate', title: 'The lance skewer', jp: '田楽刺し dengaku-zashi', type: 'move', sfen: '4k4/9/4g4/9/9/9/9/9/8K b L 1', accept: ['L*5e', 'L*5f', 'L*5g', 'L*5h', 'L*5i'], marks: ['5c', '5a'],
+    text: 'Pieces lined up on a file are easy prey for a lance drop. The gold cannot leave the 5th file without exposing its king, so it is stuck. The lance should stand back where the gold cannot capture it.', task: 'Drop the lance to pin the gold to its king.', hint: 'Drop on the 5th file, at least two squares below the gold.',
+    done: 'Named after dengaku, food grilled on a skewer. Lances and rooks love lined-up targets.' },
+  { tier: 'Intermediate', title: 'Mate with support', jp: '桂の支え', type: 'mate', sfen: '8k/9/9/6N2/9/9/9/9/4K4 b G 1',
+    text: 'A gold drop next to the king is mate only if the gold is protected. Look for which of your pieces already covers a square beside the king.', task: 'Checkmate in one.', hint: 'Your knight on 3d covers 2b.',
+    done: 'The knight guards the gold, and the gold covers every escape.' },
+  { tier: 'Intermediate', title: 'Mate on the back rank', jp: '一段目の詰み', type: 'mate', sfen: '4k4/3ppp3/9/9/9/9/9/9/4K4 b R 1',
+    text: 'Gote’s own pawns stop the king from going down. A rook dropped on the top rank, far away, covers the whole row. A rook dropped next to the king could just be captured.', task: 'Checkmate in one.', hint: 'Drop the rook on the 1st rank, at least two squares from the king.',
+    done: 'Far-away rook drops are a key mating pattern. Keep an escape square for your own king!' },
+  { tier: 'Intermediate', title: 'Mate with a pawn move', jp: '突き歩詰め', type: 'mate', sfen: '7nk/7s1/8P/9/9/9/9/9/K7L b - 1',
+    text: 'Remember: dropping a pawn to mate is illegal, but <b>moving</b> a pawn to mate is perfectly fine. The lance behind your pawn protects it.', task: 'Checkmate in one.', hint: 'Push the pawn on 1c.',
+    done: 'A pawn push mate is legal, unlike a pawn drop mate.' },
+
+  // ---------------- Expert: the endgame ----------------
+  { tier: 'Expert', title: 'Mate in three', jp: '三手詰め', type: 'play', sfen: '6s1k/9/9/7L1/9/9/9/9/K8 b G2S 1', goal: 'mate', level: 29, maxMoves: 3,
+    text: 'A <b>tsume</b> problem: every move you make must be a check. Sacrificing a piece to drag the king onto a bad square is a key idea. The computer defends at full strength.', task: 'Checkmate in three moves, checking every move.', hint: 'Sacrifice a silver on 1b. If the king takes, drop the other silver below it.',
+    done: 'Silver sacrifice, silver drop, gold mate. Tsume problems like this sharpen your endgame more than anything.' },
+  { tier: 'Expert', title: 'Brinkmate', jp: '必至 hisshi', type: 'play', sfen: '4k4/9/9/9/9/9/9/9/K8 b GS 1', goal: 'mate', level: 29, maxMoves: 2,
+    text: 'A <b>brinkmate</b> is a quiet move that threatens mate in a way that cannot be stopped. With few pieces in hand, a brinkmate is often stronger than checking. Checks can chase the king away.', task: 'Mate in two. Your first move should not be a check.', hint: 'Drop the silver on 5c. Wherever the king goes, a gold drop finishes it.',
+    done: 'Hisshi! Against a brinkmate the defender can only hope for a counterattack.' },
+  { tier: 'Expert', title: 'Break the Mino castle', jp: '美濃崩し', type: 'play', sfen: 'ln1g5/1ks1g2+R1/ppppp4/9/9/9/4PPPPP/5GSK1/6GNL b RBSNPbsn2l7p 1',
+    goal: 'mate', level: 19,
+    text: 'You have a dragon in Gote’s camp and plenty of pieces in hand. Attack the castle where it is thinnest. Look for drops that hit the king and the golds at the same time, and do not let Gote trade off your attackers.', task: 'Break through and checkmate.', hint: 'Start with checks that use your dragon, and drop pieces where they cannot be captured.',
+    done: 'Breaking a castle is about counting attackers and defenders on each square.' },
+  { tier: 'Expert', title: 'Pieces in hand are power', jp: '持ち駒の価値', type: 'info', sfen: line('7g7f 8c8d 2g2f 3c3d 8h2b+ 3a2b 7i8h 2b3c 3i3h 7a6b 4g4f 6c6d 3h4g 6b6c'), marks: ['2h', '8b'],
+    text: 'A piece in hand can go almost anywhere in one move, so it is often worth more than the same piece on the board. That is why shogi players trade pieces readily and count material including what is on the stands. With bishops in hand, as here, every loose piece and every weak square is a target for a drop.' },
+
+  // ---------------- Master: thinking like a master ----------------
+  { tier: 'Master', title: 'Count the race', jp: '速度計算', type: 'info', sfen: '+R5gnl/5s1k1/6ppp/9/9/9/PPP6/1KG6/LN6+r b GSP 1', marks: ['8h', '2b'],
+    text: 'Shogi endgames are races. Masters count <b>speed</b>: how many moves each side needs to mate. If you are faster, attack without looking back. If you are slower, spend one move to make your king safer or to slow the opponent, but only if it gains you more than one move. A move that both defends and attacks is gold.' },
+  { tier: 'Master', title: 'Final exam', jp: '卒業試験', type: 'play', sfen: 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1', goal: 'mate', level: 15,
+    text: 'Use everything: open your bishop, build a castle, trade pieces when it helps, watch for drops, and finish with a mating attack. Your opponent is level 16 of 35, One Kyu.', task: 'Beat level 16 from the starting position.', hint: 'Castle before you attack. Count attackers against defenders.',
+    done: 'You beat a 1-kyu opponent. There are 19 more levels waiting in Play mode, starting with Shodan!' }
+];
+if (typeof module !== 'undefined') module.exports = LESSONS;
+
+</script>
+<script>
+'use strict';
+const E = ENGINE;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('mitchell-d-shogi.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('mitchell-d-shogi.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const START = E.START;
+const SIDE = { s: 0, g: 1 }, KEY = ['s', 'g'];
+const SNAME = { s: 'Sente', g: 'Gote' };
+const other = k => k === 's' ? 'g' : 's';
+
+// ================= Settings =================
+const BOARD_THEMES = [
+  ['Kaya', '#e6c07c', '#2c1e0f'], ['Shin-kaya', '#f0d49c', '#3a2a16'], ['Hinoki', '#f2e3c2', '#4a3a20'], ['Katsura', '#d4a96c', '#2a1b0c'],
+  ['Bamboo', '#d9d49c', '#3b3a1c'], ['Slate', '#c6ccd5', '#27303c'], ['Moss', '#c9d8b8', '#26341f'], ['Night', '#3b404b', '#c9ced6']
+];
+const PIECE_THEMES = [
+  ['Boxwood', '#f4dba3', '#f4dba3'], ['Two-tone', '#f6e2b4', '#d0a668'], ['Ivory & ebony', '#f3ead8', '#3a2c22'],
+  ['Ice & fire', '#dcf0ff', '#f2b8a8'], ['Mint & plum', '#cdeedb', '#d9c3e6'], ['Sky & ink', '#b9dcff', '#24304f']
+];
+const DEF = { theme: 'system', board: '#e6c07c', grid: '#2c1e0f', ks: '#f4dba3', kg: '#f4dba3', labels: 'both', upright: false, coords: 'both', notation: 'both',
+  legal: true, lastmove: true, anim: 'normal', sound: true, autoPromo: false, speed: 'normal' };
+let S = Object.assign({}, DEF, store.get('settings', {}));
+const saveS = () => store.set('settings', S);
+function lum(hex) { const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; const f = c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); }
+const inkFor = hex => lum(hex) > .3 ? '#1a140e' : '#f5efe4';
+const redFor = hex => lum(hex) > .3 ? '#b3241b' : '#ff8f7d';
+function applySettings() {
+  const r = document.documentElement;
+  if (S.theme === 'system') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', S.theme);
+  r.style.setProperty('--board', S.board); r.style.setProperty('--grid', S.grid);
+  r.style.setProperty('--ks', S.ks); r.style.setProperty('--kg', S.kg);
+  r.style.setProperty('--ks-ink', inkFor(S.ks)); r.style.setProperty('--kg-ink', inkFor(S.kg));
+  r.style.setProperty('--ks-red', redFor(S.ks)); r.style.setProperty('--kg-red', redFor(S.kg));
+  r.style.setProperty('--anim', S.anim === 'off' ? '0ms' : S.anim === 'fast' ? '90ms' : '170ms');
+  r.dataset.motion = S.anim === 'off' ? 'off' : '';
+  $('#boardframe').classList.toggle('coordsoff', S.coords === 'off');
+  const dark = S.theme === 'dark' || (S.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  $('#themeBtn').textContent = dark ? '☀ Light' : '☾ Dark';
+  $('#themeBtn').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+}
+$('#themeBtn').onclick = () => {
+  const dark = S.theme === 'dark' || (S.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  S.theme = dark ? 'light' : 'dark'; saveS(); applySettings();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applySettings);
+
+// ================= Pieces =================
+// type: 1 P, 2 L, 3 N, 4 S, 5 B, 6 R, 7 G, 8 K, promoted = type + 8
+const K1 = ['', '歩', '香', '桂', '銀', '角', '飛', '金', '玉', 'と', '杏', '圭', '全', '馬', '龍'];
+const K2 = ['', '歩兵', '香車', '桂馬', '銀将', '角行', '飛車', '金将', '玉将', 'と金', '成香', '成桂', '成銀', '龍馬', '龍王'];
+const EN = ['', 'Pawn', 'Lance', 'Knight', 'Silver', 'Bishop', 'Rook', 'Gold', 'King', 'Tokin', '+Lance', '+Knight', '+Silver', 'Horse', 'Dragon'];
+const ABBR = ['', 'P', 'L', 'N', 'S', 'B', 'R', 'G', 'K', '+P', '+L', '+N', '+S', '+B', '+R'];
+const READ = ['', 'fuhyō', 'kyōsha', 'keima', 'ginshō', 'kakugyō', 'hisha', 'kinshō', 'ōshō / gyokushō', 'tokin', 'narikyō', 'narikei', 'narigin', 'ryūma', 'ryūō'];
+const SCALE = [1, .86, .89, .9, .93, .96, .96, .93, 1];
+const NAMES = EN.map(n => n.replace('+', 'promoted ').toLowerCase());
+function pieceSVG(t, gote, opt) {
+  opt = opt || {};
+  const base = t > 8 ? t - 8 : t, s = SCALE[base], prom = t > 8;
+  const fill = gote ? 'var(--kg)' : 'var(--ks)', ink = prom ? (gote ? 'var(--kg-red)' : 'var(--ks-red)') : (gote ? 'var(--kg-ink)' : 'var(--ks-ink)');
+  const P = (x, y) => `${(50 + (x - 50) * s).toFixed(1)} ${(106 - (106 - y) * s).toFixed(1)}`;
+  const body = `M${P(50, 4)}L${P(86, 18)}L${P(95, 106)}L${P(5, 106)}L${P(14, 18)}Z`;
+  const yy = v => 106 - v * s; // vertical position measured up from the base
+  const upright = gote && S.upright;
+  const Y = y => upright ? 110 - y : y;
+  const labels = opt.labels || S.labels;
+  let txt = '';
+  const kt = (ch, y, size) => `<text x="50" y="${Y(y).toFixed(1)}" font-size="${(size * s).toFixed(1)}" fill="${ink}" font-family="var(--kanji)" font-weight="800" text-anchor="middle" dominant-baseline="central">${ch}</text>`;
+  const king = t === 8 ? (gote ? '王' : '玉') : null;
+  const word = (w, y, size) => {
+    const long = w.length > 6;
+    return `<text x="50" y="${Y(y).toFixed(1)}" font-size="${(size * s).toFixed(1)}" fill="${ink}" font-family="var(--body)" font-weight="700" letter-spacing=".4" text-anchor="middle" dominant-baseline="central"${long ? ` textLength="${(64 * s).toFixed(0)}" lengthAdjust="spacingAndGlyphs"` : ''}>${w.toUpperCase()}</text>`;
+  };
+  if (labels === 'kanji') txt = kt(king || K1[t], yy(46), 58);
+  else if (labels === 'kanji2') { const w = king ? (gote ? '王将' : '玉将') : K2[t]; txt = kt(w[0], yy(66), 35) + kt(w[1], yy(29), 35); }
+  else if (labels === 'english') txt = `<text x="50" y="${Y(yy(55)).toFixed(1)}" font-size="${(prom ? 34 : 44) * s}" fill="${ink}" font-family="var(--display)" font-weight="700" text-anchor="middle" dominant-baseline="central">${ABBR[t]}</text>` + word(EN[t], yy(17), 13.5);
+  else txt = kt(king || K1[t], yy(57), 46) + word(EN[t], yy(17), 13.5);
+  const shape = `<path class="body" d="${body}" fill="${fill}" stroke="var(--koma-edge)" stroke-width="1.6" stroke-linejoin="round"/><path d="${body}" fill="url(#komaShine)"/>`;
+  let inner;
+  if (!gote) inner = shape + txt;
+  else if (upright) inner = `<g transform="rotate(180 50 55)">${shape}</g>${txt}`;
+  else inner = `<g transform="rotate(180 50 55)">${shape}${txt}</g>`;
+  return `<svg viewBox="0 0 100 110" aria-hidden="true" ${opt.extra || ''}>${inner}</svg>`;
+}
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="komaShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs></svg>');
+// side marks: ☗ (Sente, solid) and ☖ (Gote, outline)
+function sideMark(k, cls) {
+  const solid = k === 's';
+  return `<svg class="${cls || 'mark'}" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1.5l6.6 2.8 1.8 16.2H1.6L3.4 4.3z" fill="${solid ? 'var(--ink)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+// ================= Sound =================
+const Snd = {
+  ctx: null,
+  c() { if (!S.sound) return null; try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; } catch (e) { return null; } },
+  tap(freq, vol, len, q) { const c = this.c(); if (!c) return; const n = c.sampleRate * len, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 2.2; g.gain.value = vol; s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start(); },
+  tone(f, len, vol) { const c = this.c(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(vol, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + len); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + len); },
+  move() { this.tap(1500, 1.6, .045, 3); this.tap(420, .7, .06); },
+  capture() { this.tap(1300, 1.8, .05, 3); setTimeout(() => this.tap(1700, 1.2, .04, 3), 55); },
+  drop() { this.tap(1100, 1.9, .06, 3); this.tap(300, .9, .08); },
+  check() { this.tone(880, .18, .05); }, end() { [523, 659, 784].forEach((f, i) => setTimeout(() => this.tone(f, .3, .05), i * 130)); }
+};
+
+// ================= Engine worker =================
+let worker = null, reqId = 0, pending = {};
+function makeWorker() {
+  try {
+    const src = $('#engine-src').textContent;
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = e => { const p = pending[e.data.id]; if (!p) return; delete pending[e.data.id]; e.data.ok ? p.res(e.data.result) : p.rej(new Error(e.data.error)); };
+    w.onerror = () => { worker = null; Object.values(pending).forEach(p => p.retry()); pending = {}; };
+    return w;
+  } catch (e) { return null; }
+}
+worker = makeWorker();
+function think(sfen, moves, level, extra) {
+  const id = ++reqId;
+  const local = () => new Promise(res => setTimeout(() => res(E.think(sfen, moves, level, extra)), 30));
+  if (worker) return new Promise((res, rej) => { pending[id] = { res, rej, retry: () => local().then(res, rej) }; worker.postMessage({ id, sfen, moves, level, extra }); });
+  return local();
+}
+function cancelThinking() {
+  if (worker && Object.keys(pending).length) { worker.terminate(); pending = {}; worker = makeWorker(); }
+}
+
+// ================= Board view =================
+const BV = {
+  flipped: false, sfen: START, sel: null, selHand: null, targets: [], last: null, check: null, marks: [], arrows: [], interactive: () => false,
+  onMove: null, legal: () => [], animFrom: null, side: () => 's'
+};
+const RANK_L = 'abcdefghi', RANK_K = '一二三四五六七八九';
+function sqXY(name) { const f = +name[0], r = name.charCodeAt(1) - 96; return BV.flipped ? [f - 1, 9 - r] : [9 - f, r - 1]; }
+function xyToSq(col, row) { const f = BV.flipped ? col + 1 : 9 - col, r = BV.flipped ? 9 - row : row + 1; return f + RANK_L[r - 1]; }
+function buildBoard() {
+  let h = '';
+  for (let row = 0; row < 9; row++) for (let col = 0; col < 9; col++) h += `<div class="sq" data-sq="${xyToSq(col, row)}"></div>`;
+  [[3, 3], [6, 3], [3, 6], [6, 6]].forEach(([x, y]) => h += `<i class="hoshi" style="left:${x / 9 * 100}%;top:${y / 9 * 100}%"></i>`);
+  $('#board').innerHTML = h;
+  const files = [], ranks = [];
+  for (let c = 0; c < 9; c++) files.push(`<span>${BV.flipped ? c + 1 : 9 - c}</span>`);
+  for (let r = 0; r < 9; r++) {
+    const i = BV.flipped ? 8 - r : r;
+    ranks.push(S.coords === 'west' ? `<span style="font-family:var(--mono);font-size:.74rem">${RANK_L[i]}</span>` : S.coords === 'jp' ? `<span class="jp">${RANK_K[i]}</span>` : `<span><span class="jp">${RANK_K[i]}</span><small>${RANK_L[i]}</small></span>`);
+  }
+  $('#files').innerHTML = files.join(''); $('#ranks').innerHTML = ranks.join('');
+}
+function posOf(sfen) { return new E.Shogi(sfen); }
+function boardPieces(pos) {
+  const out = [];
+  for (let r = 1; r <= 9; r++) for (let f = 9; f >= 1; f--) { const p = pos.b[E.sqOf(f, r)]; if (p) out.push({ sq: f + RANK_L[r - 1], t: p & 15, g: !!(p & 16) }); }
+  return out;
+}
+function renderBoard() {
+  buildBoard();
+  const sqEl = n => $(`.sq[data-sq="${n}"]`);
+  if (S.lastmove && BV.last) BV.last.forEach(s => s && sqEl(s)?.classList.add('last'));
+  BV.marks.forEach(m => sqEl(m)?.classList.add('mark'));
+  if (BV.check) sqEl(BV.check)?.classList.add('chk');
+  if (BV.sel) sqEl(BV.sel)?.classList.add('sel');
+  if ((BV.sel || BV.selHand) && S.legal) BV.targets.forEach(t => { const el = sqEl(t.sq); if (el) el.insertAdjacentHTML('beforeend', t.cap ? '<span class="ring"></span>' : '<span class="dot"></span>'); });
+  const pos = posOf(BV.sfen);
+  let h = '';
+  for (const p of boardPieces(pos)) {
+    const [x, y] = sqXY(p.sq);
+    let tr = `translate(${x * 100}%,${y * 100}%)`, anim = '';
+    if (BV.animFrom && BV.animFrom[1] === p.sq && BV.animFrom[0]) { const [fx, fy] = sqXY(BV.animFrom[0]); anim = ` data-to="${tr}"`; tr = `translate(${fx * 100}%,${fy * 100}%)`; }
+    h += `<div class="pc" data-sq="${p.sq}" style="transform:${tr}"${anim}>${pieceSVG(p.t, p.g)}</div>`;
+  }
+  $('#pieces').innerHTML = h;
+  const a = $('#pieces .pc[data-to]');
+  if (a) { a.getBoundingClientRect(); requestAnimationFrame(() => { a.style.transform = a.dataset.to; }); }
+  BV.animFrom = null;
+  renderStands(pos);
+  renderArrows();
+}
+const HAND_ORDER = [6, 5, 7, 4, 3, 2, 1];
+function renderStands(pos) {
+  pos = pos || posOf(BV.sfen);
+  const top = BV.flipped ? 's' : 'g', bot = BV.flipped ? 'g' : 's';
+  const can = k => BV.interactive() && BV.side() === k;
+  const stand = k => {
+    const si = SIDE[k], items = HAND_ORDER.filter(t => pos.hand[si * 8 + t] > 0);
+    const btns = items.map(t => {
+      const n = pos.hand[si * 8 + t], sel = BV.selHand === t && BV.side() === k;
+      return `<button class="hp ${sel ? 'sel' : ''} ${can(k) ? 'can' : ''}" data-ht="${t}" data-hs="${k}" ${can(k) ? '' : 'tabindex="-1"'} aria-label="${SNAME[k]} ${EN[t].toLowerCase()} in hand${n > 1 ? ', ' + n : ''}">${pieceSVG(t, k === 'g')}${n > 1 ? `<span class="n">${n}</span>` : ''}</button>`;
+    }).join('');
+    return (btns || '<span class="empty">No pieces in hand</span>') + `<span class="lab">${k === 's' ? '☗' : '☖'} ${SNAME[k]}'s hand</span>`;
+  };
+  $('#standTop').innerHTML = stand(top); $('#standBot').innerHTML = stand(bot);
+}
+function renderArrows() {
+  const svg = $('#arrows'), C = 'rgba(46,110,200,.85)';
+  let h = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C}"/></marker></defs>`;
+  const cxy = sq => { const [x, y] = sqXY(sq); return [x * 100 + 50, y * 110 + 55]; };
+  for (const [a, b] of BV.arrows) {
+    const [x2, y2] = cxy(b);
+    if (!a) { h += `<circle cx="${x2}" cy="${y2}" r="40" fill="none" stroke="${C}" stroke-width="10"/>`; continue; }
+    const [x1, y1] = cxy(a), dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ex = x2 - dx / len * 26, ey = y2 - dy / len * 26;
+    h += `<line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${C}" stroke-width="15" stroke-linecap="round" marker-end="url(#ah)"/>`;
+  }
+  svg.innerHTML = h;
+}
+
+// --- input: click and drag, on the board and from the piece stands
+let drag = null;
+function pointToSq(e) {
+  const r = $('#pieces').getBoundingClientRect();
+  const col = Math.floor((e.clientX - r.left) / r.width * 9), row = Math.floor((e.clientY - r.top) / r.height * 9);
+  if (col < 0 || col > 8 || row < 0 || row > 8) return null;
+  return xyToSq(col, row);
+}
+function clearSel() { BV.sel = null; BV.selHand = null; BV.targets = []; }
+function selectSq(sq) {
+  const moves = BV.legal().filter(m => m.from === sq);
+  clearSel();
+  if (!moves.length) return false;
+  BV.sel = sq;
+  const seen = {};
+  moves.forEach(m => { if (!seen[m.to]) { seen[m.to] = 1; BV.targets.push({ sq: m.to, cap: m.cap }); } });
+  return true;
+}
+function selectHand(t) {
+  const moves = BV.legal().filter(m => m.drop === t);
+  clearSel();
+  if (!moves.length) return false;
+  BV.selHand = t; BV.targets = moves.map(m => ({ sq: m.to, cap: false }));
+  return true;
+}
+function tryMove(from, to) {
+  const ms = BV.legal().filter(m => m.from === from && m.to === to);
+  if (!ms.length) return false;
+  if (ms.length > 1) {
+    if (S.autoPromo && !(tab === 'play' && G && G.official)) { BV.onMove(ms.find(m => m.promo).usi); return true; }
+    showPromo(from, to, ms); return true;
+  }
+  BV.onMove(ms[0].usi); return true;
+}
+function tryDrop(t, to) {
+  const m = BV.legal().find(x => x.drop === t && x.to === to);
+  if (!m) return false;
+  BV.onMove(m.usi); return true;
+}
+function showPromo(from, to, ms) {
+  const [x, y] = sqXY(to), pos = posOf(BV.sfen), p = pos.b[E.sqParse(from)], t = p & 15, g = !!(p & 16);
+  const box = document.createElement('div'); box.className = 'promo';
+  box.style.left = Math.min(x, 6.6) / 9 * 93.6 + 3.2 + '%';
+  if (y < 4) box.style.top = (y + 1) / 9 * 93.6 + 3.2 + '%'; else box.style.bottom = (9 - y) / 9 * 93.6 + 3.2 + '%';
+  box.innerHTML = `<button data-u="${esc(ms.find(m => m.promo).usi)}" aria-label="Promote to ${EN[t + 8].toLowerCase()}">${pieceSVG(t + 8, g)}<span>Promote</span></button><button data-u="${esc(ms.find(m => !m.promo).usi)}" aria-label="Do not promote">${pieceSVG(t, g)}<span>Keep</span></button>`;
+  box.onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; box.remove(); BV.onMove(b.dataset.u); };
+  $('#boardwrap').appendChild(box);
+  box.querySelector('button').focus();
+}
+function lockOk(key) {
+  const lock = BV.lock ? BV.lock() : null;
+  if (lock && key !== lock) { toast('Touch-move rule: you must move the piece you touched.'); return false; }
+  return true;
+}
+$('#boardwrap').addEventListener('pointerdown', e => {
+  if (e.button > 0 || !BV.interactive()) return;
+  if ($('.promo')) return;
+  const sq = pointToSq(e); if (!sq) return;
+  Snd.c();
+  if (BV.selHand && BV.targets.some(t => t.sq === sq)) { const t = BV.selHand; clearSel(); tryDrop(t, sq); return; }
+  if (BV.sel && BV.sel !== sq && BV.targets.some(t => t.sq === sq)) { const from = BV.sel; clearSel(); tryMove(from, sq); return; }
+  if (BV.legal().some(m => m.from === sq) && !lockOk(sq)) return;
+  if (selectSq(sq)) {
+    if (BV.onTouch) BV.onTouch(sq);
+    renderBoard();
+    const el = $(`.pc[data-sq="${sq}"]`);
+    if (el) { drag = { sq, el, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId }; $('#boardwrap').setPointerCapture(e.pointerId); }
+  } else { if (BV.lock && BV.lock()) return; clearSel(); renderBoard(); }
+});
+$('#boardwrap').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+  drag.moved = true;
+  const r = $('#pieces').getBoundingClientRect(), w = r.width / 9, hh = r.height / 9;
+  drag.el.classList.add('drag');
+  drag.el.style.transform = `translate(${e.clientX - r.left - w / 2}px,${e.clientY - r.top - hh / 2}px)`;
+  hover(e);
+});
+function hover(e) {
+  const over = pointToSq(e);
+  $$('.sq.hov').forEach(x => x.classList.remove('hov'));
+  if (over && BV.targets.some(t => t.sq === over)) $(`.sq[data-sq="${over}"]`)?.classList.add('hov');
+}
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  if (!d.moved) return;
+  const to = pointToSq(e);
+  if (to && to !== d.sq && BV.targets.some(t => t.sq === to)) { clearSel(); tryMove(d.sq, to); }
+  else renderBoard();
+}
+$('#boardwrap').addEventListener('pointerup', endDrag);
+$('#boardwrap').addEventListener('pointercancel', () => { if (drag) { drag = null; renderBoard(); } });
+// piece stands
+let hdrag = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.hp'); if (!b || e.button > 0) return;
+  if (!BV.interactive() || BV.side() !== b.dataset.hs || $('.promo')) return;
+  const t = +b.dataset.ht;
+  if (!lockOk('h' + t)) return;
+  Snd.c();
+  if (BV.selHand === t) { clearSel(); renderBoard(); return; }
+  if (!selectHand(t)) { toast(`No legal square to drop that ${EN[t].toLowerCase()}.`); return; }
+  if (BV.onTouch) BV.onTouch('h' + t);
+  renderBoard();
+  hdrag = { t, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId, ghost: null };
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!hdrag || e.pointerId !== hdrag.id) return;
+  if (!hdrag.moved && Math.hypot(e.clientX - hdrag.x, e.clientY - hdrag.y) < 5) return;
+  if (!hdrag.moved) { hdrag.moved = true; const g = document.createElement('div'); g.className = 'ghost'; g.innerHTML = pieceSVG(hdrag.t, BV.side() === 'g'); document.body.appendChild(g); hdrag.ghost = g; }
+  hdrag.ghost.style.left = e.clientX + 'px'; hdrag.ghost.style.top = e.clientY + 'px';
+  hover(e);
+});
+const endHand = e => {
+  if (!hdrag || e.pointerId !== hdrag.id) return;
+  const d = hdrag; hdrag = null;
+  if (d.ghost) d.ghost.remove();
+  if (!d.moved) return;
+  const to = pointToSq(e);
+  if (to && BV.targets.some(t => t.sq === to)) { clearSel(); tryDrop(d.t, to); } else renderBoard();
+};
+document.addEventListener('pointerup', endHand);
+document.addEventListener('pointercancel', e => { if (hdrag) { if (hdrag.ghost) hdrag.ghost.remove(); hdrag = null; renderBoard(); } });
+
+function legalFor(pos) {
+  return pos.legalMoves().map(m => {
+    const dt = E.mDrop(m);
+    return { usi: pos.usi(m), from: dt ? null : E.sqName(E.mFrom(m)), to: E.sqName(E.mTo(m)), drop: dt, promo: !!E.mPromo(m), cap: !!E.mCap(m) };
+  });
+}
+function kingInCheckSq(pos) { return pos.inCheck() ? E.sqName(pos.ks[pos.side]) : null; }
+function lastOf(usi) { if (!usi) return null; return usi[1] === '*' ? [null, usi.slice(2, 4)] : [usi.slice(0, 2), usi.slice(2, 4)]; }
+
+// ================= Play mode =================
+const LV = E.LEVELS;
+let G = null;
+let setup = Object.assign({ mode: 'pvc', color: 's', level: 8, lvlW: 22, lvlB: 16, tc: 'none', rules: 'casual', cw: 10, cb: 10, bonus: 30, btype: 'byo' }, store.get('setup', {}));
+['level', 'lvlW', 'lvlB'].forEach(k => { setup[k] = Math.min(LV.length, Math.max(1, +setup[k] || 1)); });
+if (!['s', 'g', 'r'].includes(setup.color)) setup.color = 's';
+const saveSetup = () => store.set('setup', setup);
+function playerLabel(k) {
+  const p = G.players[k];
+  if (p.type === 'human') return { name: G.mode === 'pvp' ? SNAME[k] : 'You', lvl: G.mode === 'pvp' ? '' : SNAME[k] };
+  const L = LV[p.level - 1];
+  return { name: L.name, lvl: `${SNAME[k]} · Level ${p.level} · ${L.tier}` };
+}
+function newGame() {
+  cancelThinking();
+  const mode = setup.mode;
+  let players;
+  if (mode === 'pvc') {
+    const c = setup.color === 'r' ? (Math.random() < .5 ? 's' : 'g') : setup.color;
+    players = c === 's' ? { s: { type: 'human' }, g: { type: 'ai', level: setup.level } } : { s: { type: 'ai', level: setup.level }, g: { type: 'human' } };
+    BV.flipped = c === 'g';
+  } else if (mode === 'pvp') { players = { s: { type: 'human' }, g: { type: 'human' } }; BV.flipped = false; }
+  else { players = { s: { type: 'ai', level: setup.lvlW }, g: { type: 'ai', level: setup.lvlB } }; BV.flipped = false; }
+  const pos = new E.Shogi(START); pos.track = true;
+  G = { mode, players, pos, moves: [], notes: [], sfens: [START], view: null, over: null, thinking: false, paused: false, evalS: null, depth: 0, token: Math.random(),
+    official: setup.rules === 'official', clock: makeClock(), clockHist: [], touched: null, drawOffer: null, tabPaused: false, started: new Date() };
+  if (G.clock) startClock('s');
+  clearSel(); BV.arrows = []; BV.marks = [];
+  $('#boardmsg').hidden = true;
+  syncPlay(); afterChange();
+}
+function curSfen() { return G.view == null ? G.pos.sfen() : G.sfens[G.view]; }
+function sideToMove() { return KEY[G.pos.side]; }
+function humanToMove() { return !G.over && G.view == null && G.players[sideToMove()].type === 'human' && !G.thinking; }
+function playMove(usi) {
+  if (G.over) return false;
+  const m = G.pos.findUsi(usi); if (!m) return false;
+  const legal = G.pos.legalMoves();
+  const prevUsi = G.moves[G.moves.length - 1];
+  const note = G.pos.notation(m, prevUsi ? E.sqParse(prevUsi.replace('+', '').slice(-2)) : null, legal);
+  const cap = !!E.mCap(m), drop = !!E.mDrop(m);
+  const mover = sideToMove();
+  if (G.clock) { tickClock(); if (G.over) return false; G.clockHist.push(JSON.stringify(G.clock.st)); }
+  G.touched = null;
+  if (G.drawOffer && G.drawOffer.by !== mover) { if (G.mode === 'pvp') toast('Draw offer declined by playing on.'); G.drawOffer = null; }
+  G.pos.make(m);
+  if (G.clock) { const c = G.clock; if (c.inc) c.st[mover].main += c.inc; startClock(other(mover)); }
+  G.moves.push(usi); G.notes.push(note); G.sfens.push(G.pos.sfen());
+  BV.animFrom = lastOf(usi); BV.arrows = [];
+  if (G.pos.inCheck()) Snd.check(); else if (cap) Snd.capture(); else if (drop) Snd.drop(); else Snd.move();
+  const st = G.pos.status();
+  if (st) endGame(st);
+  afterChange();
+  return true;
+}
+function resultTitle(w) { return w < 0 ? 'Draw' : `${SNAME[KEY[w]]} wins`; }
+function endGame(st) {
+  G.over = st; Snd.end();
+  if (G.clock) G.clock.running = null;
+  G.drawOffer = null; G.touched = null;
+  cancelThinking(); G.thinking = false;
+  let title = resultTitle(st.winner);
+  if (G.mode === 'pvc' && st.winner >= 0) { const human = G.players.s.type === 'human' ? 0 : 1; title = st.winner === human ? 'You win!' : 'You lost'; }
+  const box = $('#boardmsg');
+  box.innerHTML = `<div><p class="eyebrow">${esc(st.reason)}</p><h2>${esc(title)}</h2><p class="muted">${st.winner < 0 ? 'Draw' : (st.winner === 0 ? '☗ Sente' : '☖ Gote') + ' wins'} after ${G.moves.length} moves</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" id="msgClose">Look at the board</button><button class="btn primary" id="msgNew">New game</button></div></div>`;
+  box.hidden = false;
+  $('#msgClose').onclick = () => box.hidden = true;
+  $('#msgNew').onclick = () => newGame();
+}
+function afterChange() {
+  const sfen = curSfen();
+  BV.sfen = sfen;
+  const idx = G.view == null ? G.moves.length : G.view;
+  BV.last = idx ? lastOf(G.moves[idx - 1]) : null;
+  BV.check = kingInCheckSq(posOf(sfen));
+  BV.side = () => sideToMove();
+  BV.legal = () => humanToMove() ? (G._legal && G._legalN === G.moves.length ? G._legal : (G._legalN = G.moves.length, G._legal = legalFor(G.pos))) : [];
+  BV.interactive = () => tab === 'play' && humanToMove();
+  BV.onMove = usi => { playMove(usi); };
+  BV.lock = () => (tab === 'play' && G && G.official && humanToMove()) ? G.touched : null;
+  BV.onTouch = key => { if (tab === 'play' && G && G.official && humanToMove() && !G.touched) { G.touched = key; renderStatus(); } };
+  renderBoard(); renderBars(); renderStatus(); renderMoves(); renderButtons();
+  maybeAI();
+}
+function maybeAI() {
+  if (!G || G.over || G.view != null || G.paused || G.thinking) return;
+  const side = sideToMove(), p = G.players[side];
+  if (p.type !== 'ai') return;
+  if (G.pos.canDeclare()) { endGame({ winner: SIDE[side], reason: `entering-king declaration by ${playerLabel(side).name}` }); afterChange(); return; }
+  G.thinking = true; renderBars(); renderStatus(); renderButtons();
+  const tok = G.token, sfenBefore = G.pos.sfen(), ply = G.moves.length, t0 = Date.now();
+  let minDelay = G.mode === 'cvc' ? { slow: 1400, normal: 600, fast: 120 }[setup.speed || 'normal'] : 350;
+  let extra;
+  if (G.clock) {
+    const c = G.clock, st = c.st[side], L = LV[p.level - 1];
+    let budget = st.main > 0 ? st.main / 30 + c.inc * 0.8 + c.byo * 0.5 + c.delay * 0.8 : c.byo * 0.55 + c.delay * 0.8;
+    if (st.main <= 0 && !c.byo) budget = c.delay * 0.5;
+    budget = Math.max(60, Math.min(budget, st.main > 0 ? st.main * 0.4 + c.byo * 0.5 : c.byo * 0.6 + c.delay * .8));
+    extra = { time: Math.min(L.t || 5000, budget) };
+    minDelay = Math.min(minDelay, 150);
+  }
+  think(null, G.moves.slice(), p.level - 1, extra).then(r => {
+    const wait = Math.max(0, minDelay - (Date.now() - t0));
+    setTimeout(() => {
+      if (!G || G.token !== tok || G.moves.length !== ply) return;
+      G.thinking = false;
+      if (!r || !r.move) { renderStatus(); return; }
+      if (!r.book && r.depth) { G.evalS = E.senteScore(sfenBefore, r.score); G.depth = r.depth; }
+      if (G.paused) { G.pendingAI = r.move; renderStatus(); renderButtons(); return; }
+      playMove(r.move);
+    }, wait);
+  }).catch(() => { if (G.token === tok) { G.thinking = false; renderStatus(); } });
+}
+function renderBars() {
+  const top = BV.flipped ? 's' : 'g', bot = BV.flipped ? 'g' : 's';
+  const bar = k => {
+    const lab = playerLabel(k), thinking = G.thinking && sideToMove() === k;
+    return `<span class="who">${sideMark(k)}<span>${esc(lab.name)}</span>${lab.lvl ? `<span class="lvl">${esc(lab.lvl)}</span>` : ''}${thinking ? '<span class="thinking">thinking…</span>' : ''}</span><span class="grow"></span>${G.clock ? `<span class="clock" data-clock="${k}" role="timer" aria-label="${SNAME[k]} clock"></span>` : ''}`;
+  };
+  $('#barTop').innerHTML = bar(top); $('#barBot').innerHTML = bar(bot);
+  renderClocks();
+  const turn = G.over ? null : sideToMove();
+  $('#barTop').classList.toggle('turn', turn === top); $('#barBot').classList.toggle('turn', turn === bot);
+}
+function fmtEval(w) {
+  if (w == null) return '';
+  if (Math.abs(w) > E.MATE - 1000) { const n = Math.ceil((E.MATE - Math.abs(w)) / 2); return (w > 0 ? 'Sente' : 'Gote') + ' mates in ' + n; }
+  return (w > 0 ? '+' : '') + Math.round(w) + (Math.abs(w) < 60 ? ' (even)' : w > 0 ? ' (Sente better)' : ' (Gote better)');
+}
+function renderStatus() {
+  const el = $('#status'); el.classList.remove('check');
+  let txt, side = sideToMove();
+  if (G.over) txt = resultTitle(G.over.winner) + ' by ' + G.over.reason;
+  else if (G.view != null) txt = `Viewing move ${G.view} of ${G.moves.length}`;
+  else {
+    const who = G.players[side].type === 'ai' ? playerLabel(side).name : (G.mode === 'pvp' ? SNAME[side] : 'You');
+    if (G.players[side].type === 'ai') txt = G.paused ? 'Paused' : `${who} (${SNAME[side]}) is thinking`;
+    else txt = G.mode === 'pvc' ? 'Your move' : `${SNAME[side]} to move`;
+    if (G.pos.inCheck()) { txt = 'Check (ōte)! ' + txt; el.classList.add('check'); }
+    if (G.touched && humanToMove()) txt += G.touched[0] === 'h' ? ` · touch-move: drop the ${EN[+G.touched.slice(1)].toLowerCase()}` : ` · touch-move: move the piece on ${G.touched}`;
+  }
+  const ic = G.over ? (G.over.winner === 1 ? 'g' : 's') : side;
+  el.innerHTML = `${sideMark(ic, 'ic')}<span>${esc(txt)}${G.official ? '<span class="official-tag">JSA</span>' : ''}</span>`;
+  renderDrawBox();
+  const showEval = G.mode !== 'pvp' && G.evalS != null && (!G.official || G.mode === 'cvc');
+  $('#evalBox').hidden = !showEval;
+  if (showEval) {
+    const w = G.evalS, pct = Math.abs(w) > E.MATE - 1000 ? (w > 0 ? 100 : 0) : 50 + 50 * (2 / (1 + Math.exp(-w / 600)) - 1);
+    $('#evalFill').style.width = pct + '%';
+    $('#evalTxt').textContent = 'Computer’s view: ' + fmtEval(w);
+    $('#evalDepth').textContent = G.depth ? 'depth ' + G.depth : '';
+  }
+}
+function noteHTML(n, i) {
+  const mk = i % 2 ? '△' : '▲';
+  if (S.notation === 'west') return esc(n.w);
+  if (S.notation === 'jp') return `<span class="jp">${mk}${esc(n.j)}</span>`;
+  return `${esc(n.w)}<small class="jp">${mk}${esc(n.j)}</small>`;
+}
+function renderMoves() {
+  const box = $('#moves');
+  if (!G.notes.length) { box.innerHTML = '<div class="empty">No moves yet. Sente (☗) moves first.</div>'; return; }
+  let h = '';
+  const cur = G.view == null ? G.notes.length : G.view;
+  for (let i = 0; i < G.notes.length; i += 2) {
+    h += `<span class="n">${i + 1}.</span><button data-i="${i + 1}" class="${cur === i + 1 ? 'cur' : ''}">${noteHTML(G.notes[i], i)}</button>`;
+    h += G.notes[i + 1] ? `<button data-i="${i + 2}" class="${cur === i + 2 ? 'cur' : ''}">${noteHTML(G.notes[i + 1], i + 1)}</button>` : '<span></span>';
+  }
+  box.innerHTML = h;
+  if (G.view == null) box.scrollTop = box.scrollHeight;
+}
+$('#moves').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; setView(+b.dataset.i); });
+function setView(i) {
+  if (i >= G.sfens.length - 1) G.view = null; else G.view = Math.max(0, i);
+  clearSel(); BV.arrows = [];
+  afterChange();
+}
+$('#navFirst').onclick = () => setView(0);
+$('#navPrev').onclick = () => setView((G.view == null ? G.sfens.length - 1 : G.view) - 1);
+$('#navNext').onclick = () => { if (G.view != null) setView(G.view + 1); };
+$('#navLast').onclick = () => setView(G.sfens.length - 1);
+function renderButtons() {
+  const cvc = G.mode === 'cvc';
+  $('#pauseBtn').hidden = !(cvc || (G.clock && !G.official)) || !!G.over;
+  $('#pauseBtn').textContent = G.paused ? 'Resume' : 'Pause';
+  $('#undoBtn').disabled = cvc || G.official || !G.moves.length || (G.mode === 'pvc' && !G.moves.some((_, i) => G.players[KEY[i % 2]].type === 'human'));
+  $('#undoBtn').title = G.official ? 'Take backs (matta) are not allowed under official rules' : '';
+  $('#hintBtn').disabled = !humanToMove() || G.official;
+  $('#hintBtn').title = G.official ? 'Hints are not allowed under official rules' : '';
+  $('#drawBtn').disabled = cvc || G.official || !!G.over || !humanToMove() || !!G.drawOffer || G.moves.length < 2;
+  $('#drawBtn').title = G.official ? 'Official shogi has no draw offers' : '';
+  $('#resignBtn').disabled = !!G.over || cvc || (!G.moves.length && G.mode === 'pvc' && G.players.s.type === 'ai');
+  $('#navFirst').disabled = $('#navPrev').disabled = (G.view === 0) || G.sfens.length < 2;
+  $('#navNext').disabled = $('#navLast').disabled = G.view == null;
+}
+$('#pauseBtn').onclick = () => {
+  G.paused = !G.paused;
+  if (G.clock && !G.paused) G.clock.last = performance.now();
+  renderClocks();
+  if (!G.paused && G.pendingAI) { const m = G.pendingAI; G.pendingAI = null; playMove(m); }
+  else if (!G.paused) afterChange();
+  renderButtons(); renderStatus();
+};
+$('#undoBtn').onclick = () => {
+  if (!G.moves.length || G.official) return;
+  cancelThinking(); G.thinking = false; G.over = null; G.view = null; $('#boardmsg').hidden = true; G.token = Math.random();
+  const pop = () => { G.pos.unmake(); G.moves.pop(); G.notes.pop(); G.sfens.pop(); const h = G.clockHist.pop(); if (G.clock && h) G.clock.st = JSON.parse(h); };
+  pop();
+  if (G.mode === 'pvc') { while (G.moves.length && G.players[sideToMove()].type === 'ai') pop(); }
+  clearSel(); BV.arrows = [];
+  G.paused = G.mode === 'pvc' ? false : G.paused;
+  G.drawOffer = null; G.touched = null;
+  if (G.clock) startClock(sideToMove());
+  afterChange();
+};
+function describeUsi(usi, sfen) {
+  const pos = posOf(sfen), m = pos.findUsi(usi);
+  return m ? pos.notation(m, null) : { w: usi, j: '' };
+}
+$('#hintBtn').onclick = () => {
+  if (!humanToMove() || G.official) return;
+  const tok = G.token, ply = G.moves.length;
+  $('#hintBtn').disabled = true; $('#hintBtn').textContent = 'Thinking…';
+  think(null, G.moves.slice(), 22, { time: 1500, noBook: false }).then(r => {
+    $('#hintBtn').textContent = 'Hint';
+    if (!G || G.token !== tok || G.moves.length !== ply || !r || !r.move) { renderButtons(); return; }
+    BV.arrows = [lastOf(r.move)]; renderBoard(); renderButtons();
+    const n = describeUsi(r.move, G.pos.sfen());
+    toast(`Suggested: ${n.w}  ${n.j}`);
+  });
+};
+$('#flipBtn').onclick = () => { BV.flipped = !BV.flipped; renderBoard(); if (tab === 'play') renderBars(); else renderLearnBars(); };
+$('#resignBtn').onclick = () => {
+  if (G.over) return;
+  const box = $('#boardmsg');
+  box.innerHTML = `<div><h2>Resign this game?</h2><p class="muted">In shogi you resign by saying <span class="jp" lang="ja">負けました</span>, “I have lost”.</p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="rsNo">Keep playing</button><button class="btn primary" id="rsYes">Resign</button></div></div>`;
+  box.hidden = false;
+  $('#rsNo').onclick = () => box.hidden = true;
+  $('#rsYes').onclick = () => {
+    let loser = sideToMove();
+    if (G.mode === 'pvc') loser = G.players.s.type === 'human' ? 's' : 'g';
+    endGame({ winner: SIDE[other(loser)], reason: `${SNAME[loser]} resigned` });
+    afterChange();
+  };
+};
+function kif() {
+  const d = G.started, p2 = n => String(n).padStart(2, '0');
+  const nm = k => { const p = G.players[k]; return p.type === 'human' ? (G.mode === 'pvc' ? 'You' : SNAME[k]) : `Mitchell D Shogi level ${p.level} (${LV[p.level - 1].name})`; };
+  let out = `# KIF形式棋譜ファイル Generated by Mitchell D Shogi\n開始日時：${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}\n`;
+  if (G.clock) out += `持ち時間：${G.clock.label}\n`;
+  out += `棋戦：Mitchell D Shogi${G.official ? '（公式ルール）' : ''}\n手合割：平手\n先手：${nm('s')}\n後手：${nm('g')}\n手数----指手---------消費時間--\n`;
+  G.notes.forEach((n, i) => { out += `${String(i + 1).padStart(4, ' ')} ${n.kif}\n`; });
+  if (G.over) {
+    const r = G.over.reason, N = G.moves.length;
+    const word = /resign/.test(r) ? '投了' : /time/.test(r) ? '切れ負け' : /repetition/.test(r) ? '千日手' : /perpetual/.test(r) ? '反則負け' : /declaration/.test(r) ? '入玉勝ち' : /checkmate|no legal/.test(r) ? '詰み' : /agreement/.test(r) ? '持将棋' : '中断';
+    if (/resign|time|declaration/.test(r)) out += `${String(N + 1).padStart(4, ' ')} ${word}\n`;
+    out += G.over.winner < 0 ? `まで${N}手で${word}\n` : `まで${N}手で${G.over.winner === 0 ? '先手' : '後手'}の勝ち\n`;
+  }
+  return out;
+}
+function copyText(text, label) {
+  const done = () => toast(label + ' copied.');
+  const fallback = () => openModal(`<div class="modal-head"><h3>${esc(label)}</h3><button class="btn small" data-close>Close</button></div><p class="muted">Select the text below and copy it.</p><textarea readonly id="copyArea">${esc(text)}</textarea>`, () => { const t = $('#copyArea'); t.focus(); t.select(); });
+  try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+}
+$('#kifBtn').onclick = () => copyText(kif(), 'KIF record');
+$('#sfenBtn').onclick = () => copyText(tab === 'play' ? curSfen() : LS.pos.sfen(), 'SFEN');
+
+// --- setup controls
+function syncPlay() {
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === setup.mode));
+  $('#setupPvc').hidden = setup.mode !== 'pvc';
+  $('#setupCvc').hidden = setup.mode !== 'cvc';
+  $$('#colorSeg button').forEach(b => b.classList.toggle('on', b.dataset.c === setup.color));
+  $$('#speedSeg button').forEach(b => b.classList.toggle('on', b.dataset.sp === (setup.speed || 'normal')));
+  $('#lvl').value = setup.level; showLevel();
+  $('#lvlW').value = setup.lvlW; $('#lvlB').value = setup.lvlB;
+  $('#tcSel').value = setup.tc; $('#tcCustom').hidden = setup.tc !== 'custom';
+  $('#tcWm').value = setup.cw; $('#tcBm').value = setup.cb; $('#tcBonus').value = setup.bonus; $('#tcType').value = setup.btype;
+  $$('#rulesSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === setup.rules));
+  $('#rulesNote').textContent = setup.rules === 'official'
+    ? 'Japan Shogi Association rules: touch-move, no take backs (matta), hints or draw offers. Fourfold repetition (sennichite) is a draw, but perpetual check loses. Running out of time always loses. A king that has entered the enemy camp can win by declaration (27-point rule).'
+    : 'Relaxed: take backs, hints and draw offers allowed. Repetition, perpetual check and the entering-king declaration work as in official play.';
+}
+function showLevel() {
+  const n = +$('#lvl').value, L = LV[n - 1];
+  $('#lvlNum').textContent = n; $('#lvlName').textContent = L.name; $('#lvlTier').textContent = L.tier; $('#lvlAbout').textContent = L.about;
+  $('#ladder').innerHTML = LV.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+}
+const lvlOptions = LV.map((L, i) => `<option value="${i + 1}">${i + 1}. ${esc(L.name)} (${L.tier})</option>`).join('');
+$('#lvlW').innerHTML = lvlOptions; $('#lvlB').innerHTML = lvlOptions;
+$('#modeSeg').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; setup.mode = b.dataset.mode; saveSetup(); syncPlay(); newGame(); };
+$('#colorSeg').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; setup.color = b.dataset.c; saveSetup(); syncPlay(); };
+$('#speedSeg').onclick = e => { const b = e.target.closest('[data-sp]'); if (!b) return; setup.speed = b.dataset.sp; saveSetup(); syncPlay(); };
+$('#lvl').oninput = () => { setup.level = +$('#lvl').value; saveSetup(); showLevel(); if (G && G.mode === 'pvc' && !G.moves.length) { const k = G.players.s.type === 'ai' ? 's' : 'g'; G.players[k].level = setup.level; renderBars(); } };
+$('#lvlW').onchange = () => { setup.lvlW = +$('#lvlW').value; saveSetup(); };
+$('#lvlB').onchange = () => { setup.lvlB = +$('#lvlB').value; saveSetup(); };
+$('#newBtn').onclick = () => newGame();
+const setupChanged = () => { saveSetup(); syncPlay(); if (G && !G.moves.length) newGame(); };
+$('#tcSel').onchange = () => { setup.tc = $('#tcSel').value; setupChanged(); };
+['tcWm', 'tcBm', 'tcBonus'].forEach(id => $('#' + id).onchange = () => {
+  setup.cw = Math.min(600, Math.max(0, +$('#tcWm').value || 0)); setup.cb = Math.min(600, Math.max(0, +$('#tcBm').value || 0));
+  setup.bonus = Math.min(300, Math.max(0, Math.round(+$('#tcBonus').value || 0)));
+  if (!setup.cw && !setup.cb && !setup.bonus) setup.bonus = 30;
+  setupChanged();
+});
+$('#tcType').onchange = () => { setup.btype = $('#tcType').value; setupChanged(); };
+$('#rulesSeg').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; setup.rules = b.dataset.r; setupChanged(); };
+
+// ================= Clocks (byoyomi, increment or delay) =================
+function makeClock() {
+  const tc = setup.tc;
+  if (!tc || tc === 'none') return null;
+  let c;
+  const fmtLabel = (m, b, kind) => `${m ? (m >= 1 ? m + '分' : m * 60 + '秒') : ''}${b ? (m ? '+' : '') + (kind === 'byo' ? '秒読み' + b + '秒' : kind === 'inc' ? '加算' + b + '秒' : '猶予' + b + '秒') : ''}`;
+  if (tc === 'custom') {
+    const b = setup.bonus * 1000;
+    c = { st: { s: { main: setup.cw * 60000 }, g: { main: setup.cb * 60000 } }, byo: setup.btype === 'byo' ? b : 0, inc: setup.btype === 'inc' ? b : 0, delay: setup.btype === 'delay' ? b : 0, label: fmtLabel(setup.cw, setup.bonus, setup.btype) };
+  } else {
+    const kind = tc[0], [m, x] = tc.slice(1).split('+').map(Number);
+    c = { st: { s: { main: m * 60000 }, g: { main: m * 60000 } }, byo: kind === 'b' ? x * 1000 : 0, inc: kind === 'f' ? x * 1000 : 0, delay: 0, label: fmtLabel(m, x, kind === 'b' ? 'byo' : 'inc') };
+  }
+  ['s', 'g'].forEach(k => { c.st[k].byoLeft = c.byo; });
+  c.start = { s: c.st.s.main, g: c.st.g.main }; c.running = null; c.last = 0; c.delayLeft = 0;
+  return c;
+}
+function startClock(k) {
+  const c = G.clock; if (!c) return;
+  c.running = k; c.last = performance.now(); c.delayLeft = c.delay; c.st[k].byoLeft = c.byo;
+  renderClocks();
+}
+function tickClock() {
+  if (!G || !G.clock || !G.clock.running || G.over) return;
+  const c = G.clock, now = performance.now();
+  if (G.paused || G.tabPaused) { c.last = now; return; }
+  let dt = now - c.last; c.last = now;
+  if (c.delayLeft > 0) { const use = Math.min(dt, c.delayLeft); c.delayLeft -= use; dt -= use; }
+  const k = c.running, st = c.st[k];
+  if (st.main > 0) { st.main -= dt; if (st.main < 0) { dt = -st.main; st.main = 0; } else dt = 0; }
+  if (dt > 0) {
+    if (c.byo) { st.byoLeft -= dt; if (st.byoLeft <= 0) { st.byoLeft = 0; renderClocks(); flagFall(k); return; } }
+    else { renderClocks(); flagFall(k); return; }
+  }
+  renderClocks();
+}
+function flagFall(k) {
+  cancelThinking(); G.thinking = false; G.token = Math.random();
+  endGame({ winner: SIDE[other(k)], reason: `${SNAME[k]} lost on time` });
+  afterChange();
+}
+function fmtClock(ms) {
+  ms = Math.max(0, ms);
+  if (ms < 10000) return (Math.floor(ms / 100) / 10).toFixed(1);
+  const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s2).padStart(2, '0')}` : `${m}:${String(s2).padStart(2, '0')}`;
+}
+function renderClocks() {
+  if (!G || !G.clock) return;
+  const c = G.clock;
+  $$('.clock[data-clock]').forEach(el => {
+    const k = el.dataset.clock, st = c.st[k], run = c.running === k && !G.over;
+    const inByo = st.main <= 0 && c.byo, ms = inByo ? st.byoLeft : st.main;
+    el.innerHTML = inByo ? `<small>byoyomi</small>${Math.ceil(ms / 1000)}` : (c.byo && st.main > 0 ? `${fmtClock(ms)}<small style="text-transform:none">+${c.byo / 1000}s</small>` : fmtClock(ms));
+    el.classList.toggle('run', run && !G.paused && !G.tabPaused);
+    el.classList.toggle('low', inByo ? ms <= 10000 && ms > 0 : (ms < Math.min(20000, c.start[k] * 0.15 + 5000) && ms > 0));
+    el.classList.toggle('out', ms <= 0 && !(st.main > 0));
+  });
+}
+let lastBeep = 0;
+setInterval(() => {
+  tickClock();
+  // byoyomi countdown pips for the human in the last 5 seconds
+  if (G && G.clock && G.clock.running && !G.over && G.players[G.clock.running].type === 'human') {
+    const st = G.clock.st[G.clock.running];
+    if (st.main <= 0 && G.clock.byo) { const s = Math.ceil(st.byoLeft / 1000); if (s <= 5 && s !== lastBeep) { lastBeep = s; Snd.tone(s <= 1 ? 1320 : 990, .08, .04); } }
+    else lastBeep = 0;
+  }
+}, 100);
+
+// ================= Draw offers and entering-king declarations =================
+function aiScore(k) { if (G.evalS == null) return 0; return k === 's' ? G.evalS : -G.evalS; }
+function renderDrawBox() {
+  const box = $('#drawBox');
+  if (!G || G.over || G.view != null) { box.hidden = true; return; }
+  const side = sideToMove(), human = G.players[side].type === 'human';
+  let h = '';
+  if (human) {
+    const imp = G.pos.impasse(SIDE[side]);
+    if (imp.ok) h += `<div>Your king has entered the enemy camp with ${imp.pieces} pieces and <b>${imp.points} points</b> (${imp.need} needed). You may <b>declare a win</b> under the 27-point rule.</div><div class="row"><button class="btn small primary" id="declBtn">Declare win</button></div>`;
+    else if (imp.kingIn) h += `<div>Entering king: ${imp.pieces} of 10 pieces in the enemy camp, ${imp.points} of ${imp.need} points.</div>`;
+  }
+  if (G.drawOffer && G.mode === 'pvp') {
+    if (G.drawOffer.by !== side) h += `<div><b>${SNAME[G.drawOffer.by]} offers a draw.</b> Accept, decline, or make a move to decline.</div><div class="row"><button class="btn small primary" id="acceptDraw">Accept draw</button><button class="btn small" id="declineDraw">Decline</button></div>`;
+    else h += `<div>Draw offered. ${SNAME[other(side)]} will see it after your move.</div>`;
+  }
+  box.innerHTML = h; box.hidden = !h;
+  if ($('#declBtn')) $('#declBtn').onclick = () => { if (!G.pos.canDeclare()) return; endGame({ winner: SIDE[side], reason: `entering-king declaration by ${G.mode === 'pvc' ? 'you' : SNAME[side]}` }); afterChange(); };
+  if ($('#acceptDraw')) $('#acceptDraw').onclick = () => { endGame({ winner: -1, reason: 'agreement' }); afterChange(); };
+  if ($('#declineDraw')) $('#declineDraw').onclick = () => { G.drawOffer = null; renderStatus(); renderButtons(); };
+}
+$('#drawBtn').onclick = () => {
+  if (!G || G.over || !humanToMove() || G.official) return;
+  const side = sideToMove();
+  if (G.mode === 'pvp') { G.drawOffer = { by: side }; renderStatus(); renderButtons(); toast('Draw offered. Now make your move.'); return; }
+  const ai = other(side), sc = aiScore(ai), level = G.players[ai].level;
+  const accept = G.evalS != null && (sc <= -150 || (Math.abs(sc) <= 40 && G.moves.length >= 120) || (level <= 5 && Math.random() < .3));
+  if (accept) { endGame({ winner: -1, reason: 'agreement' }); afterChange(); }
+  else toast(`${playerLabel(ai).name} declines the draw.`);
+};
+
+// ================= Learn mode =================
+let LS = { idx: 0, pos: null, state: 'idle', moves: [], done: new Set(store.get('lessonsDone', [])), busy: false, token: 0 };
+function saveDone() { store.set('lessonsDone', [...LS.done]); }
+function lessonSide() { return KEY[LS.pos.side]; }
+function loadLesson(i) {
+  cancelThinking();
+  LS.idx = i; store.set('lessonIdx', i);
+  const l = LESSONS[i];
+  LS.pos = new E.Shogi(l.sfen); LS.pos.track = true; LS.state = 'idle'; LS.moves = []; LS.busy = false; LS.token = Math.random(); LS.human = lessonSide(); LS.feedback = null;
+  BV.flipped = LS.human === 'g'; clearSel(); BV.arrows = []; BV.marks = l.marks || []; BV.last = null;
+  $('#boardmsg').hidden = true;
+  renderLearn(); learnBoard();
+}
+function learnBoard() {
+  const l = LESSONS[LS.idx];
+  BV.sfen = LS.pos.sfen(); BV.check = kingInCheckSq(LS.pos);
+  const canMove = () => tab === 'learn' && l.type !== 'info' && LS.state !== 'solved' && LS.state !== 'failed' && !LS.busy && lessonSide() === LS.human;
+  BV.side = () => lessonSide();
+  BV.legal = () => canMove() ? legalFor(LS.pos) : [];
+  BV.interactive = canMove;
+  BV.onMove = usi => lessonMove(usi);
+  BV.lock = null; BV.onTouch = null;
+  renderBoard(); renderLearnBars();
+}
+function renderLearnBars() {
+  const l = LESSONS[LS.idx];
+  const top = BV.flipped ? 's' : 'g', bot = BV.flipped ? 'g' : 's';
+  const lab = k => k === LS.human ? 'You' : (l.type === 'play' ? `Computer · level ${l.level + 1}` : SNAME[k]);
+  const bar = k => `<span class="who">${sideMark(k)}<span>${esc(lab(k))}</span><span class="lvl">${k === LS.human ? SNAME[k] : ''}</span>${LS.busy && lessonSide() === k ? '<span class="thinking">thinking…</span>' : ''}</span>`;
+  $('#barTop').innerHTML = bar(top); $('#barBot').innerHTML = bar(bot);
+  $('#barTop').classList.remove('turn'); $('#barBot').classList.remove('turn');
+}
+function lessonApply(usi) {
+  const m = LS.pos.findUsi(usi); if (!m) return null;
+  const cap = !!E.mCap(m), drop = !!E.mDrop(m), promo = !!E.mPromo(m);
+  LS.pos.make(m); LS.moves.push(usi);
+  BV.animFrom = lastOf(usi); BV.last = lastOf(usi); BV.marks = []; BV.arrows = [];
+  if (LS.pos.inCheck()) Snd.check(); else if (cap) Snd.capture(); else if (drop) Snd.drop(); else Snd.move();
+  return { promo, cap };
+}
+function lessonMove(usi) {
+  const l = LESSONS[LS.idx];
+  const info = lessonApply(usi); if (!info) return;
+  let ok = null;
+  if (l.type === 'move') ok = l.accept.includes(usi);
+  else if (l.type === 'check') ok = LS.pos.inCheck() && (!l.need || l.need(usi));
+  else if (l.type === 'mate') { const st = LS.pos.status(); ok = !!(st && st.reason === 'checkmate'); }
+  if (l.type === 'play') { learnBoard(); return playLessonStep(info); }
+  if (ok) {
+    LS.state = 'solved'; LS.feedback = { cls: 'good', text: l.done || 'Well done!' };
+    LS.done.add(LS.idx); saveDone(); Snd.end();
+  } else {
+    LS.state = 'wrong'; LS.feedback = { cls: 'bad', text: 'Not quite. ' + (l.hint || 'Try again.') };
+    LS.busy = true;
+    const tok = LS.token;
+    setTimeout(() => { if (LS.token !== tok) return; LS.pos.unmake(); LS.moves.pop(); LS.busy = false; LS.state = 'idle'; BV.last = null; BV.marks = l.marks || []; learnBoard(); }, 1200);
+  }
+  renderLearn(); learnBoard();
+}
+function playLessonStep(info) {
+  const l = LESSONS[LS.idx];
+  const st = LS.pos.status();
+  if (l.goal === 'promote' && info.promo) return lessonWin();
+  if (st) {
+    if (st.winner === SIDE[LS.human]) return lessonWin();
+    return lessonFail(st.winner < 0 ? `The game ended in a draw by ${st.reason}.` : `You lost by ${st.reason}.`);
+  }
+  if (l.goal === 'declare' && LS.pos.canDeclare()) return lessonWin();
+  if (lessonSide() !== LS.human) {
+    LS.busy = true; renderLearnBars(); renderLearn();
+    const tok = LS.token;
+    think(l.sfen, LS.moves.slice(), l.level).then(r => {
+      setTimeout(() => {
+        if (LS.token !== tok) return;
+        LS.busy = false;
+        if (!r || !r.move) return;
+        lessonApply(r.move);
+        learnBoard();
+        const st2 = LS.pos.status();
+        if (st2) { if (st2.winner === SIDE[LS.human]) lessonWin(); else lessonFail(st2.winner < 0 ? `The game ended in a draw by ${st2.reason}.` : `You lost by ${st2.reason}.`); return; }
+        if (l.maxMoves && LS.moves.length >= l.maxMoves * 2) { lessonFail(`That took more than ${l.maxMoves} moves.`); return; }
+        renderLearn();
+      }, 300);
+    });
+  }
+}
+function lessonWin() { const l = LESSONS[LS.idx]; LS.state = 'solved'; LS.feedback = { cls: 'good', text: l.done || 'Well done!' }; LS.done.add(LS.idx); saveDone(); Snd.end(); renderLearn(); learnBoard(); }
+function lessonFail(t) { LS.state = 'failed'; LS.feedback = { cls: 'bad', text: t + ' Press Try again to restart.' }; renderLearn(); learnBoard(); }
+const KIND = { info: 'Read', move: 'Find the move', check: 'Give check', mate: 'Mate in one', play: 'Play it out' };
+function renderLearn() {
+  const l = LESSONS[LS.idx], n = LESSONS.length;
+  const last = LS.idx === n - 1;
+  let fb = '';
+  if (LS.feedback) fb = `<div class="feedback ${LS.feedback.cls}">${LS.feedback.text}</div>`;
+  else if (LS.showHint && l.hint) fb = `<div class="feedback info">Hint: ${esc(l.hint)}</div>`;
+  const solved = LS.state === 'solved' || l.type === 'info';
+  $('#lessonCard').innerHTML = `
+    <div><p class="eyebrow">${esc(l.tier)} · Lesson ${LS.idx + 1} of ${n} · ${KIND[l.type]}</p><h2>${esc(l.title)}${l.jp ? `<span class="jp" lang="ja">${esc(l.jp.split(' ')[0])}</span>${l.jp.split(' ')[1] ? `<span class="rom">${esc(l.jp.split(' ').slice(1).join(' '))}</span>` : ''}` : ''}</h2></div>
+    <p class="txt">${l.text}</p>
+    ${l.task ? `<div class="task">${sideMark(LS.human)}<span>${esc(l.task)}</span></div>` : ''}
+    ${fb}
+    <div class="navrow">
+      <button class="btn small" id="lPrev" ${LS.idx === 0 ? 'disabled' : ''}>Previous</button>
+      ${l.type !== 'info' ? `<button class="btn small" id="lHint" ${solved ? 'disabled' : ''}>Hint</button><button class="btn small" id="lReset">${LS.state === 'failed' ? 'Try again' : 'Reset'}</button>` : ''}
+      <span class="grow"></span>
+      <button class="btn small ${solved ? 'primary' : ''}" id="lNext" ${last ? 'disabled' : ''}>${solved ? 'Next lesson' : 'Skip'}</button>
+    </div>`;
+  $('#lPrev').onclick = () => { LS.showHint = false; loadLesson(LS.idx - 1); };
+  $('#lNext').onclick = () => { if (l.type === 'info') { LS.done.add(LS.idx); saveDone(); } LS.showHint = false; loadLesson(LS.idx + 1); };
+  if ($('#lHint')) $('#lHint').onclick = () => {
+    LS.showHint = true; LS.feedback = null;
+    if (l.type === 'move' && l.accept) BV.arrows = [lastOf(l.accept[0])];
+    renderLearn(); renderBoard();
+  };
+  if ($('#lReset')) $('#lReset').onclick = () => { LS.showHint = false; loadLesson(LS.idx); };
+  const tiers = [...new Set(LESSONS.map(x => x.tier))];
+  $('#lessonList').innerHTML = tiers.map(t => {
+    const items = LESSONS.map((x, i) => ({ x, i })).filter(o => o.x.tier === t);
+    const d = items.filter(o => LS.done.has(o.i)).length;
+    return `<div class="tiergroup"><h3>${esc(t)} <span>${d}/${items.length}</span></h3>${items.map(o => `<button class="litem ${LS.done.has(o.i) ? 'done' : ''} ${o.i === LS.idx ? 'cur' : ''}" data-l="${o.i}"><span class="tick">${LS.done.has(o.i) ? '✓' : ''}</span><span>${esc(o.x.title)} <span class="kind">· ${KIND[o.x.type]}</span></span></button>`).join('')}</div>`;
+  }).join('');
+  $('#learnProg').textContent = `${LS.done.size} of ${n} complete`;
+  $('#learnBar').style.width = (LS.done.size / n * 100) + '%';
+}
+$('#lessonList').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { LS.showHint = false; loadLesson(+b.dataset.l); } });
+
+// ================= Tabs =================
+let tab = 'play';
+function setTab(t) {
+  if (t === tab) return;
+  tab = t;
+  $$('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); });
+  $('#railPlay').hidden = t !== 'play'; $('#railLearn').hidden = t !== 'learn';
+  $('#boardmsg').hidden = true; $('.promo')?.remove();
+  if (t === 'learn') {
+    if (G) { G.paused = G.mode === 'cvc' ? true : G.paused; G.token = Math.random(); G.thinking = false; cancelThinking(); G.tabPaused = true; }
+    loadLesson(LS.idx);
+  } else {
+    LS.token = Math.random(); cancelThinking(); if (G) { G.thinking = false; G.tabPaused = false; if (G.clock) G.clock.last = performance.now(); }
+    BV.flipped = G.mode === 'pvc' ? G.players.g.type === 'human' : false;
+    BV.marks = []; BV.arrows = []; clearSel();
+    afterChange();
+    if (G.over) $('#boardmsg').hidden = true;
+  }
+}
+$$('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// ================= Modals =================
+function openModal(html, after) {
+  $('#ovBox').innerHTML = html; $('#ov').hidden = false;
+  $('#ovBox').querySelectorAll('[data-close]').forEach(b => b.onclick = closeModal);
+  if (after) after(); else $('#ovBox button')?.focus();
+}
+function closeModal() { $('#ov').hidden = true; $('#ovBox').innerHTML = ''; }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#ov').hidden) closeModal();
+    else if ($('.promo')) { if (!(BV.lock && BV.lock())) $('.promo').remove(); }
+    else if ((BV.sel || BV.selHand) && !(BV.lock && BV.lock())) { clearSel(); renderBoard(); }
+  }
+  if (e.target.matches('input,select,textarea') || !$('#ov').hidden) return;
+  if (tab === 'play' && G) { if (e.key === 'ArrowLeft') { $('#navPrev').click(); e.preventDefault(); } if (e.key === 'ArrowRight') { $('#navNext').click(); e.preventDefault(); } }
+});
+function seg(key, opts) { return `<div class="seg" data-set="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(S[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+function refreshAll() { applySettings(); renderBoard(); if (tab === 'play') { renderBars(); renderMoves(); } else renderLearnBars(); }
+function openSettings() {
+  const bt = BOARD_THEMES.map(([n, a, b]) => `<button class="swatch ${S.board === a && S.grid === b ? 'on' : ''}" data-board="${a},${b}"><span class="mini" style="background:${a};background-image:linear-gradient(${b},${b}),linear-gradient(${b},${b}),linear-gradient(${b},${b}),linear-gradient(90deg,${b},${b}),linear-gradient(90deg,${b},${b}),linear-gradient(90deg,${b},${b});background-size:100% 1px,100% 1px,100% 1px,1px 100%,1px 100%,1px 100%;background-position:0 25%,0 50%,0 75%,25% 0,50% 0,75% 0;background-repeat:no-repeat"></span>${n}</button>`).join('');
+  const pt = PIECE_THEMES.map(([n, a, b]) => `<button class="swatch ${S.ks === a && S.kg === b ? 'on' : ''}" data-pieces="${a},${b}"><span class="pcpair" style="--ks:${a};--kg:${b};--ks-ink:${inkFor(a)};--kg-ink:${inkFor(b)};--ks-red:${redFor(a)};--kg-red:${redFor(b)};background:${S.board}">${pieceSVG(7, false, { labels: 'kanji' })}${pieceSVG(7, true, { labels: 'kanji' })}</span>${n}</button>`).join('');
+  openModal(`<div class="modal-head"><h2 style="font-size:1.4rem">Colours &amp; settings</h2><button class="btn small" data-close>Done</button></div>
+  <div class="setsec"><h3>Appearance</h3>
+    <div class="setrow"><div class="lab"><b>Theme</b><span>Light, dark, or follow your device</span></div>${seg('theme', [['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+  </div>
+  <div class="setsec"><h3>Piece labels</h3>
+    <div class="setrow"><div class="lab"><b>Labels</b><span>What is written on each piece</span></div>${seg('labels', [['both', 'Kanji + English'], ['kanji', 'Kanji'], ['kanji2', 'Two kanji'], ['english', 'English']])}</div>
+    <div class="setrow"><div class="lab"><b>Opponent's labels</b><span>Real pieces point at the opponent, so their writing is upside down</span></div>${seg('upright', [[false, 'Upside down'], [true, 'Upright']])}</div>
+  </div>
+  <div class="setsec"><h3>Board colours</h3>
+    <div class="swatches" id="boardSw">${bt}</div>
+    <div class="pickers"><label>Wood <input type="color" id="pkBoard" value="${S.board}"></label><label>Lines <input type="color" id="pkGrid" value="${S.grid}"></label></div>
+  </div>
+  <div class="setsec"><h3>Piece colours</h3>
+    <div class="swatches" id="pieceSw">${pt}</div>
+    <div class="pickers"><label>Sente's pieces <input type="color" id="pkS" value="${S.ks}"></label><label>Gote's pieces <input type="color" id="pkG" value="${S.kg}"></label></div>
+  </div>
+  <div class="setsec"><h3>Board</h3>
+    <div class="setrow"><div class="lab"><b>Coordinates</b><span>Files 1–9 and ranks in letters, kanji or both</span></div>${seg('coords', [['both', 'Both'], ['west', 'a–i'], ['jp', '一–九'], ['off', 'Off']])}</div>
+    <div class="setrow"><div class="lab"><b>Move notation</b><span>Western (P-7f) or Japanese (▲７六歩)</span></div>${seg('notation', [['both', 'Both'], ['west', 'Western'], ['jp', 'Japanese']])}</div>
+    <div class="setrow"><div class="lab"><b>Show legal moves</b><span>Dots where the selected piece can go</span></div>${seg('legal', [[true, 'On'], [false, 'Off']])}</div>
+    <div class="setrow"><div class="lab"><b>Highlight last move</b></div>${seg('lastmove', [[true, 'On'], [false, 'Off']])}</div>
+    <div class="setrow"><div class="lab"><b>Piece animation</b></div>${seg('anim', [['off', 'Off'], ['fast', 'Fast'], ['normal', 'Smooth']])}</div>
+    <div class="setrow"><div class="lab"><b>Always promote</b><span>Skip the promote-or-keep choice (casual games)</span></div>${seg('autoPromo', [[false, 'Off'], [true, 'On']])}</div>
+    <div class="setrow"><div class="lab"><b>Sounds</b></div>${seg('sound', [[true, 'On'], [false, 'Off']])}</div>
+  </div>`);
+  const box = $('#ovBox');
+  box.onclick = e => {
+    const sb = e.target.closest('.seg[data-set] button');
+    if (sb) { const k = sb.parentElement.dataset.set; let v = sb.dataset.v; if (v === 'true') v = true; else if (v === 'false') v = false; S[k] = v; saveS(); $$('button', sb.parentElement).forEach(x => x.classList.toggle('on', x === sb)); refreshAll(); return; }
+    const b1 = e.target.closest('[data-board]');
+    if (b1) { [S.board, S.grid] = b1.dataset.board.split(','); saveS(); $$('#boardSw .swatch').forEach(x => x.classList.toggle('on', x === b1)); $('#pkBoard').value = S.board; $('#pkGrid').value = S.grid; refreshAll(); return; }
+    const b2 = e.target.closest('[data-pieces]');
+    if (b2) { [S.ks, S.kg] = b2.dataset.pieces.split(','); saveS(); $$('#pieceSw .swatch').forEach(x => x.classList.toggle('on', x === b2)); $('#pkS').value = S.ks; $('#pkG').value = S.kg; refreshAll(); return; }
+  };
+  $('#pkBoard').oninput = e => { S.board = e.target.value; saveS(); $$('#boardSw .swatch').forEach(x => x.classList.remove('on')); refreshAll(); };
+  $('#pkGrid').oninput = e => { S.grid = e.target.value; saveS(); $$('#boardSw .swatch').forEach(x => x.classList.remove('on')); refreshAll(); };
+  $('#pkS').oninput = e => { S.ks = e.target.value; saveS(); $$('#pieceSw .swatch').forEach(x => x.classList.remove('on')); refreshAll(); };
+  $('#pkG').oninput = e => { S.kg = e.target.value; saveS(); $$('#pieceSw .swatch').forEach(x => x.classList.remove('on')); refreshAll(); };
+}
+$('#setBtn').onclick = openSettings;
+
+// --- piece guide: every piece, its names and how it moves
+const MOVES_TXT = ['',
+  'One square straight forward. Captures the same way.',
+  'Any number of squares straight forward.',
+  'Jumps two squares forward and one to the side. Only forward, and it can jump over pieces.',
+  'One square forward, diagonally forward, or diagonally back.',
+  'Any number of squares diagonally.',
+  'Any number of squares along a file or rank.',
+  'One square in any direction except diagonally back.',
+  'One square in any direction.',
+  'Moves like a gold.', 'Moves like a gold.', 'Moves like a gold.', 'Moves like a gold.',
+  'Moves like a bishop, plus one square straight in any direction.',
+  'Moves like a rook, plus one square diagonally in any direction.'];
+function moveDiagram(t) {
+  const steps = { 1: [[0, -1]], 3: [[-1, -2], [1, -2]], 4: [[-1, -1], [0, -1], [1, -1], [-1, 1], [1, 1]], 7: [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [0, 1]], 8: [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]], 13: [[0, -1], [-1, 0], [1, 0], [0, 1]], 14: [[-1, -1], [1, -1], [-1, 1], [1, 1]] };
+  const slides = { 2: [[0, -1]], 5: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 6: [[0, -1], [-1, 0], [1, 0], [0, 1]], 13: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 14: [[0, -1], [-1, 0], [1, 0], [0, 1]] };
+  const st = steps[t] || (t >= 9 && t <= 12 ? steps[7] : []), sl = slides[t] || [];
+  const c = 12, o = 2; let h = `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><rect x="${o}" y="${o}" width="60" height="60" fill="var(--board)" stroke="var(--grid)" stroke-width="1"/>`;
+  for (let i = 1; i < 5; i++) h += `<path d="M${o + i * c} ${o}V${o + 60}M${o} ${o + i * c}H${o + 60}" stroke="var(--grid)" stroke-opacity=".35" stroke-width=".7"/>`;
+  const cx = o + 2 * c + c / 2;
+  h += `<rect x="${o + 2 * c + 2}" y="${o + 2 * c + 2}" width="${c - 4}" height="${c - 4}" rx="2" fill="var(--grid)"/>`;
+  st.forEach(([x, y]) => h += `<circle cx="${cx + x * c}" cy="${cx + y * c}" r="3.4" fill="var(--accent)"/>`);
+  sl.forEach(([x, y]) => h += `<path d="M${cx + x * c * .6} ${cx + y * c * .6}L${cx + x * c * 2.25} ${cx + y * c * 2.25}" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/>`);
+  return h + '</svg>';
+}
+function openPieces() {
+  const row = t => `<div style="display:grid;grid-template-columns:44px 64px minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--line)"><div style="width:44px">${pieceSVG(t, false)}</div>${moveDiagram(t)}<div><b>${EN[t].replace('+', 'Promoted ')}</b> <span class="jp" lang="ja" style="font-size:1.05rem">${t === 8 ? '王将 · 玉将' : K2[t]}</span> <span class="muted" style="font-size:.82rem">${READ[t]}</span><div class="muted" style="font-size:.86rem">${MOVES_TXT[t]}${t <= 6 ? ` Promotes to ${EN[t + 8].replace('+', 'promoted ').toLowerCase()} <span class="jp" lang="ja">${K1[t + 8]}</span>.` : t === 7 ? ' Never promotes.' : t === 8 ? ' Never promotes. Sente\'s king is written 玉, Gote\'s 王.' : ''}</div></div></div>`;
+  openModal(`<div class="modal-head"><h2 style="font-size:1.4rem">The pieces <span class="jp" lang="ja" style="font-size:.85em;color:var(--muted)">駒</span></h2><button class="btn small" data-close>Close</button></div>
+  <p class="muted">Both players use the same pieces. A piece belongs to the side it points away from. Promoted pieces are written in red on the back of the piece. Dots are single steps; lines slide any distance.</p>
+  <div>${[8, 6, 5, 7, 4, 3, 2, 1].map(row).join('')}</div>
+  <h3>Promoted pieces <span class="jp" lang="ja" style="font-size:.85em;color:var(--muted)">成駒</span></h3>
+  <div>${[14, 13, 12, 11, 10, 9].map(row).join('')}</div>`);
+}
+$('#pieceBtn').onclick = openPieces;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2600); }
+
+// ================= Boot =================
+applySettings();
+LS.idx = Math.min(LESSONS.length - 1, store.get('lessonIdx', 0) || 0);
+syncPlay();
+newGame();
+if (location.hash === '#learn') setTab('learn');
+
+</script>
+
+</body>
+</html>
