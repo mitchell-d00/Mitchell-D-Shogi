@@ -2,6 +2,8 @@
 
 # Mitchell D Shogi 将棋
 
+**[Play in your browser](https://mitchell-d00.github.io/Mitchell-D-Shogi/)**
+
 A complete game of shogi (Japanese chess) in a single HTML file. Every piece
 shows its kanji with the English name underneath, so you can learn to read the
 real pieces while you play. Play the computer at 35 levels from beginner to
@@ -15,10 +17,6 @@ it also runs offline once saved.
 ## Play
 
 Open `index.html` in any browser. There is nothing to install or build.
-
-To put it online, turn on GitHub Pages for this repository (Settings → Pages →
-deploy from the `main` branch, root folder). The game will be served at
-`https://<your-username>.github.io/<repo-name>/`.
 
 Settings, setup choices and tutorial progress are saved in the browser.
 
